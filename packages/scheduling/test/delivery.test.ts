@@ -10,7 +10,11 @@ import {
   validatePreferences,
 } from '../src/delivery';
 
-const ny: DeliveryPreferences = { timezone: 'America/New_York', morningDeliveryTime: '09:00', eveningDeliveryTime: '19:00' };
+const ny: DeliveryPreferences = {
+  timezone: 'America/New_York',
+  morningDeliveryTime: '09:00',
+  eveningDeliveryTime: '19:00',
+};
 
 describe('delivery schedule', () => {
   it('produces one morning and one evening slot per day', () => {
@@ -32,7 +36,9 @@ describe('delivery schedule', () => {
   });
 
   it('keeps 09:00 local across a DST change (no drift)', () => {
-    const up = upcomingDeliveries(new Date('2026-03-06T12:00:00Z'), ny, 4).filter((s) => s.slot === 'morning');
+    const up = upcomingDeliveries(new Date('2026-03-06T12:00:00Z'), ny, 4).filter(
+      (s) => s.slot === 'morning',
+    );
     expect(up.map((s) => s.at.toISOString())).toEqual([
       '2026-03-06T14:00:00.000Z',
       '2026-03-07T14:00:00.000Z',
@@ -66,13 +72,23 @@ describe('delivery schedule', () => {
 
 describe('catchUp (sleep / restart recovery)', () => {
   it('delivers a lesson that came due during a short sleep', () => {
-    const r = catchUp(new Date('2026-06-01T13:20:00Z'), new Date('2026-06-01T12:50:00Z'), ny, new Set());
+    const r = catchUp(
+      new Date('2026-06-01T13:20:00Z'),
+      new Date('2026-06-01T12:50:00Z'),
+      ny,
+      new Set(),
+    );
     expect(r.deliverNow?.key).toBe('2026-06-01:morning');
     expect(r.missed).toEqual([]);
   });
 
   it('after several missed days presents only the latest and archives the rest (no backlog)', () => {
-    const r = catchUp(new Date('2026-06-04T13:30:00Z'), new Date('2026-06-01T12:00:00Z'), ny, new Set());
+    const r = catchUp(
+      new Date('2026-06-04T13:30:00Z'),
+      new Date('2026-06-01T12:00:00Z'),
+      ny,
+      new Set(),
+    );
     expect(r.deliverNow?.key).toBe('2026-06-04:morning');
     expect(r.missed.map((m) => m.key)).toEqual([
       '2026-06-01:morning',
@@ -85,14 +101,24 @@ describe('catchUp (sleep / restart recovery)', () => {
   });
 
   it('does not pop up a stale lesson outside the grace window', () => {
-    const r = catchUp(new Date('2026-06-01T22:00:00Z'), new Date('2026-06-01T12:00:00Z'), ny, new Set());
+    const r = catchUp(
+      new Date('2026-06-01T22:00:00Z'),
+      new Date('2026-06-01T12:00:00Z'),
+      ny,
+      new Set(),
+    );
     expect(r.deliverNow).toBeNull();
     expect(r.missed.map((m) => m.key)).toEqual(['2026-06-01:morning']);
   });
 
   it('is idempotent: already-handled deliveries are never re-delivered', () => {
     const handled = new Set(['2026-06-01:morning']);
-    const r = catchUp(new Date('2026-06-01T13:20:00Z'), new Date('2026-06-01T12:50:00Z'), ny, handled);
+    const r = catchUp(
+      new Date('2026-06-01T13:20:00Z'),
+      new Date('2026-06-01T12:50:00Z'),
+      ny,
+      handled,
+    );
     expect(r.deliverNow).toBeNull();
     expect(r.missed).toEqual([]);
   });

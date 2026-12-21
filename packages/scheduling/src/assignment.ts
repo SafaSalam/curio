@@ -145,10 +145,16 @@ export function assignDay(input: AssignmentInput): Assignment[] {
     const domains = [...new Set(pool.map((a) => a.domain))].sort();
     const notToday = domains.filter((d) => !domainsToday.has(d));
     const domainChoices = notToday.length > 0 ? notToday : domains;
-    const domain = weightedPick(domainChoices, (d) => 1 / (1 + (recentDomainCounts.get(d) ?? 0)), rand);
+    const domain = weightedPick(
+      domainChoices,
+      (d) => 1 / (1 + (recentDomainCounts.get(d) ?? 0)),
+      rand,
+    );
 
     // 2) choose an article uniformly within that domain (sorted for determinism)
-    const inDomain = pool.filter((a) => a.domain === domain).sort((a, b) => a.id.localeCompare(b.id));
+    const inDomain = pool
+      .filter((a) => a.domain === domain)
+      .sort((a, b) => a.id.localeCompare(b.id));
     const pick = inDomain[Math.floor(rand() * inDomain.length)]!;
 
     result.push({ articleId: pick.id, localDate, slot, isRerun });

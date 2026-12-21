@@ -17,7 +17,11 @@ export interface PlannedNotification {
  * unhandled lesson. Pure, so it can be tested and re-run after every change
  * (new assignments, schedule or timezone change, sign-in, completion).
  */
-export function planNotifications(state: LocalState, index: CatalogIndex, now: Date): PlannedNotification[] {
+export function planNotifications(
+  state: LocalState,
+  index: CatalogIndex,
+  now: Date,
+): PlannedNotification[] {
   const plan: PlannedNotification[] = [];
   for (const [key, a] of Object.entries(state.assignments)) {
     const at = new Date(a.scheduledFor);

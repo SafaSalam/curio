@@ -7,4 +7,6 @@ import { windowRole } from './platform';
 
 const role = await windowRole();
 document.body.dataset.window = role;
-createRoot(document.getElementById('root')!).render(<StrictMode>{role === 'popup' ? <PopupApp /> : <MainApp />}</StrictMode>);
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>{role === 'popup' ? <PopupApp /> : <MainApp />}</StrictMode>,
+);

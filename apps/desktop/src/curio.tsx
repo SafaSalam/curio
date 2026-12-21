@@ -1,8 +1,23 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { CurioStore, SupabaseRemote, createSupabase, supabaseConfigFrom, type LocalState } from '@curio/database';
+import {
+  CurioStore,
+  SupabaseRemote,
+  createSupabase,
+  supabaseConfigFrom,
+  type LocalState,
+} from '@curio/database';
 import { deviceTimeZone, nextDelivery } from '@curio/scheduling';
 import { createLogger, uuid } from '@curio/utils';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { EVENTS, servePopup } from './bridge';
 import { catalog } from './catalog';
 import { deliverDue } from './delivery';
@@ -10,7 +25,10 @@ import * as native from './platform';
 
 export const logger = createLogger('desktop');
 
-export const supabaseConfig = supabaseConfigFrom(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
+export const supabaseConfig = supabaseConfigFrom(
+  import.meta.env.VITE_SUPABASE_URL,
+  import.meta.env.VITE_SUPABASE_ANON_KEY,
+);
 
 /** Scheduler cadence while the app runs (also driven by the native ticker). */
 const TICK_MS = 30_000;
@@ -44,7 +62,10 @@ export function CurioProvider({ children }: { children: ReactNode }) {
   const [store, setStore] = useState<CurioStore | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [online, setOnline] = useState(() => navigator.onLine);
-  const supabase = useMemo(() => (supabaseConfig ? createSupabase(supabaseConfig, { detectSessionInUrl: false }) : null), []);
+  const supabase = useMemo(
+    () => (supabaseConfig ? createSupabase(supabaseConfig, { detectSessionInUrl: false }) : null),
+    [],
+  );
   const deviceId = useMemo(getDeviceId, []);
 
   // Open the local store (SQLite in the app, localStorage in a browser).
@@ -52,7 +73,14 @@ export function CurioProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     (async () => {
       const storage = await native.openStorage();
-      const s = await CurioStore.open({ storage, catalog, platform: 'desktop', deviceId, timezone: deviceTimeZone(), logger });
+      const s = await CurioStore.open({
+        storage,
+        catalog,
+        platform: 'desktop',
+        deviceId,
+        timezone: deviceTimeZone(),
+        logger,
+      });
       await s.ensureAssignments().catch((e) => logger.error('assignment failed', String(e)));
       if (!cancelled) setStore(s);
     })().catch((e) => logger.error('could not open local store', String(e)));
@@ -64,7 +92,10 @@ export function CurioProvider({ children }: { children: ReactNode }) {
   const checkDeliveries = useCallback(async () => {
     if (!store) return;
     try {
-      const result = await deliverDue(store, { openPopup: native.openPopup, notify: native.notify });
+      const result = await deliverDue(store, {
+        openPopup: native.openPopup,
+        notify: native.notify,
+      });
       if (result) logger.info('delivered', result);
     } catch (e) {
       logger.error('scheduler pass failed', String(e));
@@ -108,9 +139,17 @@ export function CurioProvider({ children }: { children: ReactNode }) {
       setUser(u);
       if (u) {
         const remote = new SupabaseRemote(supabase, u.id);
-        if (store.state.userId !== u.id || store.state.mode !== 'account') await store.signIn(u.id, u.email ?? null, remote);
+        if (store.state.userId !== u.id || store.state.mode !== 'account')
+          await store.signIn(u.id, u.email ?? null, remote);
         else store.attachRemote(remote);
-        remote.registerDevice({ id: deviceId, platform: 'desktop', pushToken: null, label: desktopLabel() }).catch(() => {});
+        remote
+          .registerDevice({
+            id: deviceId,
+            platform: 'desktop',
+            pushToken: null,
+            label: desktopLabel(),
+          })
+          .catch(() => {});
         await store.sync();
         await store.ensureAssignments();
       } else if (store.state.mode === 'account') {
@@ -120,7 +159,8 @@ export function CurioProvider({ children }: { children: ReactNode }) {
     };
     supabase.auth.getSession().then(({ data }) => apply(data.session?.user ?? null));
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') void apply(session?.user ?? null);
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED')
+        void apply(session?.user ?? null);
     });
     return () => data.subscription.unsubscribe();
   }, [supabase, store, deviceId]);
@@ -136,10 +176,13 @@ export function CurioProvider({ children }: { children: ReactNode }) {
     if (!store) return;
     let timer: number | undefined;
     const schedule = () => {
-      timer = window.setTimeout(async () => {
-        if (navigator.onLine && store.state.mode === 'account') await store.sync();
-        schedule();
-      }, Math.max(30_000, store.nextSyncDelayMs()));
+      timer = window.setTimeout(
+        async () => {
+          if (navigator.onLine && store.state.mode === 'account') await store.sync();
+          schedule();
+        },
+        Math.max(30_000, store.nextSyncDelayMs()),
+      );
     };
     schedule();
     const onOnline = () => {
@@ -164,7 +207,10 @@ export function CurioProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => native.interceptExternalLinks(), []);
 
-  const value = useMemo(() => ({ store, supabase, user, online, deviceId, syncNow, checkDeliveries }), [store, supabase, user, online, deviceId, syncNow, checkDeliveries]);
+  const value = useMemo(
+    () => ({ store, supabase, user, online, deviceId, syncNow, checkDeliveries }),
+    [store, supabase, user, online, deviceId, syncNow, checkDeliveries],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
@@ -183,7 +229,10 @@ export function useCurio(): CurioContextValue {
 
 const noop = () => () => {};
 export function useStoreState(store: CurioStore | null): LocalState | null {
-  return useSyncExternalStore(store ? (cb) => store.subscribe(cb) : noop, () => store?.state ?? null);
+  return useSyncExternalStore(
+    store ? (cb) => store.subscribe(cb) : noop,
+    () => store?.state ?? null,
+  );
 }
 
 export function useNow(intervalMs = 30_000): Date {
@@ -201,6 +250,12 @@ export function useNextDelivery(state: LocalState | null, now: Date) {
 
 function desktopLabel(): string {
   const ua = navigator.userAgent;
-  const os = /Mac OS X/.test(ua) ? 'macOS' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'desktop';
+  const os = /Mac OS X/.test(ua)
+    ? 'macOS'
+    : /Windows/.test(ua)
+      ? 'Windows'
+      : /Linux/.test(ua)
+        ? 'Linux'
+        : 'desktop';
   return `Curio for ${os}`;
 }

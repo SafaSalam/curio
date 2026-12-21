@@ -33,6 +33,12 @@
     "category": "Education",
     "shortDescription": "Two surprising lessons a day",
     "longDescription": "Curio delivers one short, sourced reading each morning and evening, on a topic you didn't choose.",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
   }
 }

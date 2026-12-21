@@ -2,16 +2,44 @@
 
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
-export function Switch({ checked, onChange, label, id, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; id?: string; disabled?: boolean }) {
+export function Switch({
+  checked,
+  onChange,
+  label,
+  id,
+  disabled,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+  id?: string;
+  disabled?: boolean;
+}) {
   return (
     <span className="c-switch">
-      <input id={id} type="checkbox" role="switch" aria-label={label} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      <input
+        id={id}
+        type="checkbox"
+        role="switch"
+        aria-label={label}
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+      />
       <span />
     </span>
   );
 }
 
-export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+export function EmptyState({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
   return (
     <div className="c-empty">
       <h2>{title}</h2>
@@ -21,7 +49,15 @@ export function EmptyState({ title, children, action }: { title: string; childre
   );
 }
 
-export function Skeleton({ height = 16, width = '100%', style }: { height?: number | string; width?: number | string; style?: React.CSSProperties }) {
+export function Skeleton({
+  height = 16,
+  width = '100%',
+  style,
+}: {
+  height?: number | string;
+  width?: number | string;
+  style?: React.CSSProperties;
+}) {
   return <div className="c-skeleton" aria-hidden style={{ height, width, ...style }} />;
 }
 
@@ -41,7 +77,14 @@ interface EBState {
   error: Error | null;
 }
 /** Catches render errors so one broken view never blanks the whole app. */
-export class ErrorBoundary extends Component<{ children: ReactNode; onError?: (e: Error, info: ErrorInfo) => void; fallback?: (e: Error, reset: () => void) => ReactNode }, EBState> {
+export class ErrorBoundary extends Component<
+  {
+    children: ReactNode;
+    onError?: (e: Error, info: ErrorInfo) => void;
+    fallback?: (e: Error, reset: () => void) => ReactNode;
+  },
+  EBState
+> {
   override state: EBState = { error: null };
   static getDerivedStateFromError(error: Error): EBState {
     return { error };
@@ -73,7 +116,15 @@ export class ErrorBoundary extends Component<{ children: ReactNode; onError?: (e
 
 export function Wordmark({ size = 26 }: { size?: number }) {
   return (
-    <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, fontSize: size, letterSpacing: '-0.02em', color: 'var(--c-text)' }}>
+    <span
+      style={{
+        fontFamily: 'var(--font-serif)',
+        fontWeight: 600,
+        fontSize: size,
+        letterSpacing: '-0.02em',
+        color: 'var(--c-text)',
+      }}
+    >
       Curio<span style={{ color: 'var(--c-accent)' }}>.</span>
     </span>
   );

@@ -9,14 +9,23 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const a = index.bySlug.get(slug);
   if (!a) return {};
   return {
     title: a.title,
     description: a.teaser,
-    openGraph: { title: a.title, description: a.subtitle, type: 'article', images: [`/heroes/${a.slug}.svg`] },
+    openGraph: {
+      title: a.title,
+      description: a.subtitle,
+      type: 'article',
+      images: [`/heroes/${a.slug}.svg`],
+    },
   };
 }
 

@@ -1,13 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '../src/timezone';
-import { assignDay, EmptyCatalogError, seededRandom, type AssignmentRecord } from '../src/assignment';
+import {
+  assignDay,
+  EmptyCatalogError,
+  seededRandom,
+  type AssignmentRecord,
+} from '../src/assignment';
 
 const domains = ['history', 'philosophy', 'physics-mathematics', 'linguistics', 'art-culture'];
-const catalog: { id: string; domain: string; editorialStatus: 'approved' | 'draft' }[] = Array.from({ length: 50 }, (_, i) => ({
-  id: `a${String(i).padStart(2, '0')}`,
-  domain: domains[i % domains.length]!,
-  editorialStatus: 'approved',
-}));
+const catalog: { id: string; domain: string; editorialStatus: 'approved' | 'draft' }[] = Array.from(
+  { length: 50 },
+  (_, i) => ({
+    id: `a${String(i).padStart(2, '0')}`,
+    domain: domains[i % domains.length]!,
+    editorialStatus: 'approved',
+  }),
+);
 
 function simulate(days: number, cat = catalog, userId = 'u1', completed = new Set<string>()) {
   const history: AssignmentRecord[] = [];
@@ -21,7 +29,13 @@ function simulate(days: number, cat = catalog, userId = 'u1', completed = new Se
 
 describe('assignDay', () => {
   it('assigns exactly one morning and one evening lesson', () => {
-    const a = assignDay({ userId: 'u1', localDate: '2026-01-01', catalog, history: [], completed: new Set() });
+    const a = assignDay({
+      userId: 'u1',
+      localDate: '2026-01-01',
+      catalog,
+      history: [],
+      completed: new Set(),
+    });
     expect(a.map((x) => x.slot)).toEqual(['morning', 'evening']);
     expect(a[0]!.articleId).not.toBe(a[1]!.articleId);
   });
@@ -30,7 +44,8 @@ describe('assignDay', () => {
     const h = simulate(20);
     const byDay = new Map<string, string[]>();
     const dom = new Map(catalog.map((c) => [c.id, c.domain]));
-    for (const r of h) byDay.set(r.localDate, [...(byDay.get(r.localDate) ?? []), dom.get(r.articleId)!]);
+    for (const r of h)
+      byDay.set(r.localDate, [...(byDay.get(r.localDate) ?? []), dom.get(r.articleId)!]);
     for (const ds of byDay.values()) expect(new Set(ds).size).toBe(2);
   });
 
@@ -46,16 +61,31 @@ describe('assignDay', () => {
   });
 
   it('only assigns approved articles', () => {
-    const mixed = catalog.map((c, i) => ({ ...c, editorialStatus: i < 40 ? ('draft' as const) : ('approved' as const) }));
+    const mixed = catalog.map((c, i) => ({
+      ...c,
+      editorialStatus: i < 40 ? ('draft' as const) : ('approved' as const),
+    }));
     const h = simulate(3, mixed);
     expect(h.every((r) => Number(r.articleId.slice(1)) >= 40)).toBe(true);
   });
 
   it('is idempotent: re-requesting the same day returns the same assignments', () => {
     const history: AssignmentRecord[] = [];
-    const first = assignDay({ userId: 'u1', localDate: '2026-02-01', catalog, history, completed: new Set() });
+    const first = assignDay({
+      userId: 'u1',
+      localDate: '2026-02-01',
+      catalog,
+      history,
+      completed: new Set(),
+    });
     history.push(...first);
-    const again = assignDay({ userId: 'u1', localDate: '2026-02-01', catalog, history, completed: new Set() });
+    const again = assignDay({
+      userId: 'u1',
+      localDate: '2026-02-01',
+      catalog,
+      history,
+      completed: new Set(),
+    });
     expect(again.map((a) => a.articleId)).toEqual(first.map((a) => a.articleId));
   });
 
@@ -64,13 +94,23 @@ describe('assignDay', () => {
     const deviceA = assignDay({ ...input, userId: 'u1' });
     const deviceB = assignDay({ ...input, userId: 'u1' });
     expect(deviceA).toEqual(deviceB);
-    const others = ['u2', 'u3', 'u4', 'u5', 'u6'].map((u) => assignDay({ ...input, userId: u })[0]!.articleId);
+    const others = ['u2', 'u3', 'u4', 'u5', 'u6'].map(
+      (u) => assignDay({ ...input, userId: u })[0]!.articleId,
+    );
     expect(new Set(others).size).toBeGreaterThan(1);
   });
 
   it('fills only the missing slot when one already exists', () => {
-    const history: AssignmentRecord[] = [{ articleId: 'a07', localDate: '2026-02-01', slot: 'morning' }];
-    const a = assignDay({ userId: 'u1', localDate: '2026-02-01', catalog, history, completed: new Set() });
+    const history: AssignmentRecord[] = [
+      { articleId: 'a07', localDate: '2026-02-01', slot: 'morning' },
+    ];
+    const a = assignDay({
+      userId: 'u1',
+      localDate: '2026-02-01',
+      catalog,
+      history,
+      completed: new Set(),
+    });
     expect(a[0]!.articleId).toBe('a07');
     expect(a[1]!.articleId).not.toBe('a07');
   });
@@ -79,7 +119,8 @@ describe('assignDay', () => {
     const h = simulate(25);
     const dom = new Map(catalog.map((c) => [c.id, c.domain]));
     const counts = new Map<string, number>();
-    for (const r of h) counts.set(dom.get(r.articleId)!, (counts.get(dom.get(r.articleId)!) ?? 0) + 1);
+    for (const r of h)
+      counts.set(dom.get(r.articleId)!, (counts.get(dom.get(r.articleId)!) ?? 0) + 1);
     expect(counts.size).toBe(domains.length);
   });
 
@@ -107,7 +148,13 @@ describe('assignDay', () => {
 
   it('throws when nothing is approved', () => {
     expect(() =>
-      assignDay({ userId: 'u', localDate: '2026-01-01', catalog: [], history: [], completed: new Set() }),
+      assignDay({
+        userId: 'u',
+        localDate: '2026-01-01',
+        catalog: [],
+        history: [],
+        completed: new Set(),
+      }),
     ).toThrow(EmptyCatalogError);
   });
 

@@ -7,13 +7,22 @@ import { applyPopupAction, isPopupAction } from '../src/bridge';
 import { deliverDue, type DeliveryChannels } from '../src/delivery';
 
 const require = createRequire(import.meta.url);
-const catalog = JSON.parse(readFileSync(require.resolve('@curio/content/catalog.json'), 'utf8')) as Catalog;
+const catalog = JSON.parse(
+  readFileSync(require.resolve('@curio/content/catalog.json'), 'utf8'),
+) as Catalog;
 
 let clock = new Date('2026-03-10T08:00:00Z');
 const at = (iso: string) => (clock = new Date(iso));
 
 async function openStore(storage = new MemoryStorage()) {
-  const store = await CurioStore.open({ storage, catalog, platform: 'desktop', deviceId: 'test-device', timezone: 'UTC', now: () => clock });
+  const store = await CurioStore.open({
+    storage,
+    catalog,
+    platform: 'desktop',
+    deviceId: 'test-device',
+    timezone: 'UTC',
+    now: () => clock,
+  });
   await store.ensureAssignments();
   return { store, storage };
 }
@@ -71,7 +80,10 @@ describe('desktop delivery', () => {
     await store.updatePrefs({ popupDelivery: false });
     const ch = channels();
     at('2026-03-10T19:00:05Z');
-    expect(await deliverDue(store, ch, clock)).toEqual({ key: '2026-03-10:evening', via: 'notification' });
+    expect(await deliverDue(store, ch, clock)).toEqual({
+      key: '2026-03-10:evening',
+      via: 'notification',
+    });
     expect(ch.openPopup).not.toHaveBeenCalled();
   });
 
@@ -103,7 +115,9 @@ describe('desktop delivery', () => {
 describe('popup bridge', () => {
   it('accepts only well-formed actions', () => {
     expect(isPopupAction({ type: 'complete', articleId: 'abc' })).toBe(true);
-    expect(isPopupAction({ type: 'progress', articleId: 'abc', percent: 40, seconds: 12 })).toBe(true);
+    expect(isPopupAction({ type: 'progress', articleId: 'abc', percent: 40, seconds: 12 })).toBe(
+      true,
+    );
     expect(isPopupAction({ type: 'complete' })).toBe(false);
     expect(isPopupAction({ type: 'drop-tables' })).toBe(false);
     expect(isPopupAction({ type: 'reflect', articleId: 'abc', text: '' })).toBe(false);
@@ -117,7 +131,11 @@ describe('popup bridge', () => {
     const a = store.state.assignments[key]!;
     const showMain = vi.fn(async () => {});
     await applyPopupAction(store, { type: 'opened', key }, showMain);
-    await applyPopupAction(store, { type: 'progress', articleId: a.articleId, percent: 55, seconds: 30 }, showMain);
+    await applyPopupAction(
+      store,
+      { type: 'progress', articleId: a.articleId, percent: 55, seconds: 30 },
+      showMain,
+    );
     await applyPopupAction(store, { type: 'save', articleId: a.articleId, saved: true }, showMain);
     await applyPopupAction(store, { type: 'complete', articleId: a.articleId }, showMain);
     await applyPopupAction(store, { type: 'complete', articleId: 'not-a-real-article' }, showMain);

@@ -19,7 +19,10 @@ describe('content library', () => {
       expect(a.estimatedReadMinutes, a.slug).toBeLessThanOrEqual(5);
       expect(a.sources.length, a.slug).toBeGreaterThanOrEqual(2);
       expect(a.reflectionQuestion, a.slug).toBeTruthy();
-      expect(a.body.blocks.some((b) => b.type === 'heading'), a.slug).toBe(true);
+      expect(
+        a.body.blocks.some((b) => b.type === 'heading'),
+        a.slug,
+      ).toBe(true);
     }
   });
 
@@ -35,7 +38,8 @@ describe('content library', () => {
   });
 
   it('only links sources over https', () => {
-    for (const a of catalog.articles) for (const s of a.sources) if (s.url) expect(s.url).toMatch(/^https:\/\//);
+    for (const a of catalog.articles)
+      for (const s of a.sources) if (s.url) expect(s.url).toMatch(/^https:\/\//);
   });
 });
 
@@ -60,16 +64,33 @@ describe('knowledge constellation', () => {
 
   it('lights domains and concepts of completed lessons', () => {
     const c = buildConstellation(catalog, [byslug('voting-with-broken-pottery')]);
-    expect(c.nodes.map((n) => n.slug).sort()).toEqual(['ancient-greece', 'democracy', 'history', 'political-science']);
+    expect(c.nodes.map((n) => n.slug).sort()).toEqual([
+      'ancient-greece',
+      'democracy',
+      'history',
+      'political-science',
+    ]);
     expect(c.milestones.find((m) => m.id === 'first-light')!.reached).toBe(true);
   });
 
   it('connects only curated relations (History → Ancient Greece → Democracy → Political philosophy)', () => {
-    const c = buildConstellation(catalog, [byslug('voting-with-broken-pottery'), byslug('the-veil-of-ignorance')]);
+    const c = buildConstellation(catalog, [
+      byslug('voting-with-broken-pottery'),
+      byslug('the-veil-of-ignorance'),
+    ]);
     const slug = new Map(c.nodes.map((n) => [n.id, n.slug]));
-    const rel = c.edges.filter((e) => e.kind === 'relation').map((e) => `${slug.get(e.from)}→${slug.get(e.to)}`).sort();
-    expect(rel).toEqual(['ancient-greece→democracy', 'democracy→political-philosophy', 'political-philosophy→justice']);
-    const parents = c.edges.filter((e) => e.kind === 'parent').map((e) => `${slug.get(e.from)}→${slug.get(e.to)}`);
+    const rel = c.edges
+      .filter((e) => e.kind === 'relation')
+      .map((e) => `${slug.get(e.from)}→${slug.get(e.to)}`)
+      .sort();
+    expect(rel).toEqual([
+      'ancient-greece→democracy',
+      'democracy→political-philosophy',
+      'political-philosophy→justice',
+    ]);
+    const parents = c.edges
+      .filter((e) => e.kind === 'parent')
+      .map((e) => `${slug.get(e.from)}→${slug.get(e.to)}`);
     expect(parents).toContain('history→ancient-greece');
     // every edge endpoint is a lit node; no random links
     for (const e of c.edges) {
@@ -79,7 +100,10 @@ describe('knowledge constellation', () => {
   });
 
   it('keeps nodes inside the canvas', () => {
-    const c = buildConstellation(catalog, catalog.articles.map((a) => a.id));
+    const c = buildConstellation(
+      catalog,
+      catalog.articles.map((a) => a.id),
+    );
     for (const n of c.nodes) {
       expect(n.x).toBeGreaterThanOrEqual(0);
       expect(n.x).toBeLessThanOrEqual(1000);

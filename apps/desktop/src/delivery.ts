@@ -13,7 +13,11 @@ export type DeliveryResult = { key: string; via: 'popup' | 'notification' | 'non
  * *before* anything is shown, so a crash or restart can never present the
  * same lesson twice. Missed slots go to the archive; nothing piles up.
  */
-export async function deliverDue(store: CurioStore, channels: DeliveryChannels, now = new Date()): Promise<DeliveryResult> {
+export async function deliverDue(
+  store: CurioStore,
+  channels: DeliveryChannels,
+  now = new Date(),
+): Promise<DeliveryResult> {
   const due = await store.runScheduler(now);
   if (!due) return null;
   const assignment = store.state.assignments[due.key];
@@ -32,7 +36,9 @@ export async function deliverDue(store: CurioStore, channels: DeliveryChannels, 
       /* fall through to a notification */
     }
     await store.markDelivery(due.key, 'failed', 'popup could not be shown');
-    const sent = desktopNotifications ? await channels.notify(title, body).catch(() => false) : false;
+    const sent = desktopNotifications
+      ? await channels.notify(title, body).catch(() => false)
+      : false;
     return { key: due.key, via: sent ? 'notification' : 'none' };
   }
 

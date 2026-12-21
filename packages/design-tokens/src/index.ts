@@ -103,7 +103,8 @@ export const themes: Record<ThemeName, ThemeColors> = {
 
 export const fonts = {
   /** Headlines, article body and pull quotes. */
-  serif: "'Newsreader Variable', 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif",
+  serif:
+    "'Newsreader Variable', 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif",
   /** Small caps labels, metadata, UI controls. */
   sans: "'Inter Variable', 'Inter', 'Helvetica Neue', Arial, system-ui, sans-serif",
 } as const;

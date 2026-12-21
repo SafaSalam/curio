@@ -14,7 +14,9 @@ export function ReaderView({ slug }: { slug: string }) {
 
   const assignmentKey = useMemo(() => {
     if (!state || !article) return null;
-    return Object.entries(state.assignments).find(([, a]) => a.articleId === article.id)?.[0] ?? null;
+    return (
+      Object.entries(state.assignments).find(([, a]) => a.articleId === article.id)?.[0] ?? null
+    );
   }, [state, article]);
 
   useEffect(() => {
@@ -30,7 +32,14 @@ export function ReaderView({ slug }: { slug: string }) {
   if (!article) {
     return (
       <div className="page pt-10">
-        <EmptyState title="Lesson not found" action={<a href="#/" className="c-btn c-btn--primary no-underline">Back to today</a>}>
+        <EmptyState
+          title="Lesson not found"
+          action={
+            <a href="#/" className="c-btn c-btn--primary no-underline">
+              Back to today
+            </a>
+          }
+        >
           This lesson isn&rsquo;t in this version of Curio&rsquo;s library.
         </EmptyState>
       </div>
@@ -39,7 +48,9 @@ export function ReaderView({ slug }: { slug: string }) {
 
   const progress = state?.progress[article.id];
   const share = async () => {
-    const text = siteUrl ? `${article.title} — ${siteUrl}/read/${article.slug}` : `${article.title} — ${article.teaser}`;
+    const text = siteUrl
+      ? `${article.title} — ${siteUrl}/read/${article.slug}`
+      : `${article.title} — ${article.teaser}`;
     try {
       await navigator.clipboard.writeText(text);
       setToast(siteUrl ? 'Link copied to clipboard' : 'Title and summary copied to clipboard');
@@ -59,13 +70,31 @@ export function ReaderView({ slug }: { slug: string }) {
         article={article}
         domainName={index.domainName(article.domain)}
         heroSrc={heroSrc(article.slug)}
-        slotLabel={assignmentKey ? (assignmentKey.endsWith('morning') ? 'Morning reading' : 'Evening reading') : null}
+        slotLabel={
+          assignmentKey
+            ? assignmentKey.endsWith('morning')
+              ? 'Morning reading'
+              : 'Evening reading'
+            : null
+        }
         saved={Boolean(state?.saved[article.id])}
         completed={Boolean(progress?.completedAt)}
         initialProgress={progress?.progress ?? 0}
         reflections={state?.reflections.filter((r) => r.articleId === article.id) ?? []}
-        onToggleSave={() => store?.setSaved(article.id, !store.isSaved(article.id)).then(() => setToast(store.isSaved(article.id) ? 'Saved to your library' : 'Removed from your library'))}
-        onComplete={() => store?.complete(article.id).then(() => setToast('Lesson complete — a new star in your constellation'))}
+        onToggleSave={() =>
+          store
+            ?.setSaved(article.id, !store.isSaved(article.id))
+            .then(() =>
+              setToast(
+                store.isSaved(article.id) ? 'Saved to your library' : 'Removed from your library',
+              ),
+            )
+        }
+        onComplete={() =>
+          store
+            ?.complete(article.id)
+            .then(() => setToast('Lesson complete — a new star in your constellation'))
+        }
         onShare={share}
         onReflect={async (text) => {
           if (!store) throw new Error('Still loading');

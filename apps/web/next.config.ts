@@ -8,7 +8,15 @@ const securityHeaders = [
 ];
 
 const config: NextConfig = {
-  transpilePackages: ['@curio/content', '@curio/database', '@curio/design-tokens', '@curio/scheduling', '@curio/types', '@curio/ui', '@curio/utils'],
+  transpilePackages: [
+    '@curio/content',
+    '@curio/database',
+    '@curio/design-tokens',
+    '@curio/scheduling',
+    '@curio/types',
+    '@curio/ui',
+    '@curio/utils',
+  ],
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {

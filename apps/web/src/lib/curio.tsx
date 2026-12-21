@@ -1,10 +1,26 @@
 'use client';
 
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { CurioStore, SupabaseRemote, WebStorage, createSupabase, type LocalState } from '@curio/database';
+import {
+  CurioStore,
+  SupabaseRemote,
+  WebStorage,
+  createSupabase,
+  type LocalState,
+} from '@curio/database';
 import { deviceTimeZone, nextDelivery } from '@curio/scheduling';
 import { createLogger, uuid } from '@curio/utils';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { catalog, index } from './catalog';
 import { supabaseConfig } from './config';
 
@@ -40,14 +56,24 @@ export function CurioProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(!supabaseConfig);
   const [online, setOnline] = useState(true);
-  const supabase = useMemo(() => (supabaseConfig && typeof window !== 'undefined' ? createSupabase(supabaseConfig) : null), []);
+  const supabase = useMemo(
+    () => (supabaseConfig && typeof window !== 'undefined' ? createSupabase(supabaseConfig) : null),
+    [],
+  );
   const deviceId = useMemo(() => (typeof window === 'undefined' ? 'server' : getDeviceId()), []);
   const syncTimer = useRef<number | null>(null);
 
   // Open the local store once.
   useEffect(() => {
     let cancelled = false;
-    CurioStore.open({ storage: new WebStorage(), catalog, platform: 'web', deviceId, timezone: deviceTimeZone(), logger })
+    CurioStore.open({
+      storage: new WebStorage(),
+      catalog,
+      platform: 'web',
+      deviceId,
+      timezone: deviceTimeZone(),
+      logger,
+    })
       .then(async (s) => {
         if (cancelled) return;
         await s.ensureAssignments().catch((e) => logger.error('assignment failed', String(e)));
@@ -66,9 +92,12 @@ export function CurioProvider({ children }: { children: ReactNode }) {
       setUser(u);
       if (u) {
         const remote = new SupabaseRemote(supabase, u.id);
-        if (store.state.userId !== u.id || store.state.mode !== 'account') await store.signIn(u.id, u.email ?? null, remote);
+        if (store.state.userId !== u.id || store.state.mode !== 'account')
+          await store.signIn(u.id, u.email ?? null, remote);
         else store.attachRemote(remote);
-        remote.registerDevice({ id: deviceId, platform: 'web', pushToken: null, label: browserLabel() }).catch(() => {});
+        remote
+          .registerDevice({ id: deviceId, platform: 'web', pushToken: null, label: browserLabel() })
+          .catch(() => {});
         await store.sync();
         await store.ensureAssignments();
       } else if (store.state.mode === 'account') {
@@ -79,7 +108,8 @@ export function CurioProvider({ children }: { children: ReactNode }) {
     };
     supabase.auth.getSession().then(({ data }) => apply(data.session?.user ?? null));
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') void apply(session?.user ?? null);
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED')
+        void apply(session?.user ?? null);
     });
     return () => data.subscription.unsubscribe();
   }, [supabase, store, deviceId]);
@@ -131,14 +161,20 @@ export function CurioProvider({ children }: { children: ReactNode }) {
       const a = store.state.assignments[due.key];
       const article = a && index.byId.get(a.articleId);
       if (!article) return;
-      const notify = typeof Notification !== 'undefined' && Notification.permission === 'granted' && store.state.prefs.desktopNotifications;
+      const notify =
+        typeof Notification !== 'undefined' &&
+        Notification.permission === 'granted' &&
+        store.state.prefs.desktopNotifications;
       const delivered = await store.markDelivery(due.key, notify ? 'notification' : 'popup');
       if (delivered && notify) {
-        const n = new Notification(`Curio · ${due.slot === 'morning' ? 'Morning' : 'Evening'} reading`, {
-          body: `${article.title} — ${article.estimatedReadMinutes} min`,
-          tag: due.key,
-          icon: '/icon.svg',
-        });
+        const n = new Notification(
+          `Curio · ${due.slot === 'morning' ? 'Morning' : 'Evening'} reading`,
+          {
+            body: `${article.title} — ${article.estimatedReadMinutes} min`,
+            tag: due.key,
+            icon: '/icon.svg',
+          },
+        );
         n.onclick = () => {
           window.focus();
           window.location.href = `/read/${article.slug}`;
@@ -165,7 +201,10 @@ export function CurioProvider({ children }: { children: ReactNode }) {
     }
   }, [state]);
 
-  const value = useMemo(() => ({ store, supabase, user, authReady, online, syncNow, deviceId }), [store, supabase, user, authReady, online, syncNow, deviceId]);
+  const value = useMemo(
+    () => ({ store, supabase, user, authReady, online, syncNow, deviceId }),
+    [store, supabase, user, authReady, online, syncNow, deviceId],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
@@ -201,7 +240,25 @@ export function useNextDelivery(state: LocalState | null, now: Date) {
 
 function browserLabel(): string {
   const ua = navigator.userAgent;
-  const browser = /Firefox\//.test(ua) ? 'Firefox' : /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
-  const os = /Mac OS X/.test(ua) ? 'macOS' : /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Linux/.test(ua) ? 'Linux' : '';
+  const browser = /Firefox\//.test(ua)
+    ? 'Firefox'
+    : /Edg\//.test(ua)
+      ? 'Edge'
+      : /Chrome\//.test(ua)
+        ? 'Chrome'
+        : /Safari\//.test(ua)
+          ? 'Safari'
+          : 'Browser';
+  const os = /Mac OS X/.test(ua)
+    ? 'macOS'
+    : /Windows/.test(ua)
+      ? 'Windows'
+      : /Android/.test(ua)
+        ? 'Android'
+        : /iPhone|iPad/.test(ua)
+          ? 'iOS'
+          : /Linux/.test(ua)
+            ? 'Linux'
+            : '';
   return `${browser}${os ? ` on ${os}` : ''}`;
 }

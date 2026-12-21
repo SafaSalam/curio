@@ -33,7 +33,7 @@ export async function openStorage(): Promise<StorageAdapter> {
     const db = await Database.load('sqlite:curio.db');
     return new SqliteStorage({
       execute: (sql, params) => db.execute(sql, params),
-      select: <T,>(sql: string, params: unknown[]) => db.select<T[]>(sql, params),
+      select: <T>(sql: string, params: unknown[]) => db.select<T[]>(sql, params),
     });
   } catch (e) {
     console.error('SQLite unavailable, using memory storage for this session', e);
@@ -48,7 +48,11 @@ export async function openPopup(key: string): Promise<boolean> {
     await invoke('open_popup', { key });
     return true;
   }
-  const w = window.open(`/?popup=${encodeURIComponent(key)}`, 'curio-popup', 'width=420,height=560');
+  const w = window.open(
+    `/?popup=${encodeURIComponent(key)}`,
+    'curio-popup',
+    'width=420,height=560',
+  );
   return Boolean(w);
 }
 

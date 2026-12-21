@@ -23,17 +23,44 @@ export default function SignInPage() {
     setError(null);
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
-    if (error) return setError(error.message === 'Invalid login credentials' ? 'That email and password don’t match.' : error.message);
+    if (error)
+      return setError(
+        error.message === 'Invalid login credentials'
+          ? 'That email and password don’t match.'
+          : error.message,
+      );
     router.push('/');
   };
 
   return (
     <AuthShell title="Welcome back" subtitle="Sign in to sync your lessons across devices.">
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <Field id="email" label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <Field id="password" label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        {error ? <p className="c-error-text" role="alert">{error}</p> : null}
-        <button className="c-btn c-btn--primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <Field
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <Field
+          id="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        {error ? (
+          <p className="c-error-text" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <button className="c-btn c-btn--primary" disabled={busy}>
+          {busy ? 'Signing in…' : 'Sign in'}
+        </button>
         <GoogleButton />
         <div className="flex justify-between font-sans text-[14px]">
           <Link href="/auth/reset">Forgot password?</Link>

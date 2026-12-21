@@ -28,12 +28,28 @@ export default function UpdatePasswordPage() {
   return (
     <AuthShell title="Choose a new password">
       {authReady && !user ? (
-        <p className="c-alert c-alert--error" role="alert">This link has expired or was already used. Request a new reset email.</p>
+        <p className="c-alert c-alert--error" role="alert">
+          This link has expired or was already used. Request a new reset email.
+        </p>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-          <Field id="password" label="New password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          {error ? <p className="c-error-text" role="alert">{error}</p> : null}
-          <button className="c-btn c-btn--primary" disabled={busy}>Update password</button>
+          <Field
+            id="password"
+            label="New password"
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          {error ? (
+            <p className="c-error-text" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <button className="c-btn c-btn--primary" disabled={busy}>
+            Update password
+          </button>
         </form>
       )}
     </AuthShell>

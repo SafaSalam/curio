@@ -157,9 +157,12 @@ export class CurioStore {
       s.email = email;
       if (wasGuest) {
         const at = this.now().toISOString();
-        for (const id of Object.keys(s.progress)) this.enqueue(s, { id: uuid(), kind: 'progress', articleId: id, at });
-        for (const id of Object.keys(s.saved)) this.enqueue(s, { id: uuid(), kind: 'save', articleId: id, saved: true, at });
-        for (const r of s.reflections) this.enqueue(s, { id: uuid(), kind: 'reflection', reflectionId: r.id, at });
+        for (const id of Object.keys(s.progress))
+          this.enqueue(s, { id: uuid(), kind: 'progress', articleId: id, at });
+        for (const id of Object.keys(s.saved))
+          this.enqueue(s, { id: uuid(), kind: 'save', articleId: id, saved: true, at });
+        for (const r of s.reflections)
+          this.enqueue(s, { id: uuid(), kind: 'reflection', reflectionId: r.id, at });
         // guest assignments are device-local; the server becomes canonical
         s.assignments = {};
       }
@@ -212,13 +215,23 @@ export class CurioStore {
         this.log.warn('server assignment unavailable, using on-device engine', String(e));
       }
     }
-    const missing = dates.filter((d) => !this.state.assignments[deliveryKey(d, 'morning')] || !this.state.assignments[deliveryKey(d, 'evening')]);
+    const missing = dates.filter(
+      (d) =>
+        !this.state.assignments[deliveryKey(d, 'morning')] ||
+        !this.state.assignments[deliveryKey(d, 'evening')],
+    );
     if (missing.length) {
       await this.commit((s) => {
         for (const d of missing) assignLocally(s, this.index, d);
       });
     }
-    return dates.flatMap((d) => (['morning', 'evening'] as Slot[]).map((slot) => this.state.assignments[deliveryKey(d, slot)]!)).filter(Boolean);
+    return dates
+      .flatMap((d) =>
+        (['morning', 'evening'] as Slot[]).map(
+          (slot) => this.state.assignments[deliveryKey(d, slot)]!,
+        ),
+      )
+      .filter(Boolean);
   }
 
   private async applyRemoteReadings(rows: RemoteReading[]) {
@@ -233,7 +246,10 @@ export class CurioStore {
           localDate: r.localDate,
           slot: r.slot,
           scheduledFor: r.scheduledFor,
-          status: strongerStatus(local?.articleId === r.articleId ? local.status : undefined, r.status),
+          status: strongerStatus(
+            local?.articleId === r.articleId ? local.status : undefined,
+            r.status,
+          ),
           isRerun: r.isRerun,
           provisional: false,
         };
@@ -267,7 +283,13 @@ export class CurioStore {
     if (!a || strongerStatus(a.status, status) === a.status) return;
     await this.commit((s) => {
       s.assignments[key]!.status = status;
-      this.enqueue(s, { id: uuid(), kind: 'reading-status', key, status, at: this.now().toISOString() });
+      this.enqueue(s, {
+        id: uuid(),
+        kind: 'reading-status',
+        key,
+        status,
+        at: this.now().toISOString(),
+      });
     });
   }
 
@@ -277,20 +299,44 @@ export class CurioStore {
     return Boolean(this.state.deliveries[key]);
   }
 
-  async markDelivery(key: string, outcome: DeliveryOutcome, detail: string | null = null): Promise<boolean> {
+  async markDelivery(
+    key: string,
+    outcome: DeliveryOutcome,
+    detail: string | null = null,
+  ): Promise<boolean> {
     // Duplicate-delivery guard: once a key is handled it is never delivered again.
     if (this.state.deliveries[key] && outcome !== 'opened' && outcome !== 'failed') return false;
     await this.commit((s) => {
       s.deliveries[key] = { outcome, at: this.now().toISOString() };
       const a = s.assignments[key];
       if (a) {
-        const status: DailyReadingStatus = outcome === 'missed' ? 'missed' : outcome === 'opened' ? 'opened' : outcome === 'failed' ? a.status : 'delivered';
+        const status: DailyReadingStatus =
+          outcome === 'missed'
+            ? 'missed'
+            : outcome === 'opened'
+              ? 'opened'
+              : outcome === 'failed'
+                ? a.status
+                : 'delivered';
         if (strongerStatus(a.status, status) !== a.status) {
           a.status = status;
-          this.enqueue(s, { id: uuid(), kind: 'reading-status', key, status, at: this.now().toISOString() });
+          this.enqueue(s, {
+            id: uuid(),
+            kind: 'reading-status',
+            key,
+            status,
+            at: this.now().toISOString(),
+          });
         }
       }
-      this.enqueue(s, { id: uuid(), kind: 'delivery-log', key, outcome, detail, at: this.now().toISOString() });
+      this.enqueue(s, {
+        id: uuid(),
+        kind: 'delivery-log',
+        key,
+        outcome,
+        detail,
+        at: this.now().toISOString(),
+      });
       // Keep the map bounded.
       const keys = Object.keys(s.deliveries).sort();
       for (const k of keys.slice(0, Math.max(0, keys.length - 120))) delete s.deliveries[k];
@@ -303,12 +349,16 @@ export class CurioStore {
    * now (if any). Safe to call repeatedly: on launch, on a timer, after wake.
    */
   async runScheduler(now = this.now()): Promise<DeliverySlot | null> {
-    const last = this.state.schedulerLastRunAt ? new Date(this.state.schedulerLastRunAt) : new Date(now.getTime() - 60_000);
+    const last = this.state.schedulerLastRunAt
+      ? new Date(this.state.schedulerLastRunAt)
+      : new Date(now.getTime() - 60_000);
     const handled = new Set(Object.keys(this.state.deliveries));
-    for (const [key, a] of Object.entries(this.state.assignments)) if (a.status === 'completed') handled.add(key);
+    for (const [key, a] of Object.entries(this.state.assignments))
+      if (a.status === 'completed') handled.add(key);
     const { deliverNow, missed } = catchUp(now, last, this.state.prefs, handled);
     for (const m of missed) {
-      if (this.state.assignments[m.key]) await this.markDelivery(m.key, 'missed', 'device asleep, offline or app not running');
+      if (this.state.assignments[m.key])
+        await this.markDelivery(m.key, 'missed', 'device asleep, offline or app not running');
     }
     await this.commit((s) => {
       s.schedulerLastRunAt = now.toISOString();
@@ -345,8 +395,14 @@ export class CurioStore {
     if (this.state.progress[articleId]?.completedAt) return; // idempotent
     const at = this.now().toISOString();
     await this.commit((s) => {
-      s.progress[articleId] = mergeProgress(s.progress[articleId], { progress: 100, completedAt: at, durationSeconds: 0, updatedAt: at });
-      for (const a of Object.values(s.assignments)) if (a.articleId === articleId) a.status = 'completed';
+      s.progress[articleId] = mergeProgress(s.progress[articleId], {
+        progress: 100,
+        completedAt: at,
+        durationSeconds: 0,
+        updatedAt: at,
+      });
+      for (const a of Object.values(s.assignments))
+        if (a.articleId === articleId) a.status = 'completed';
       this.enqueue(s, { id: uuid(), kind: 'progress', articleId, at });
     });
   }
@@ -402,7 +458,8 @@ export class CurioStore {
 
   private async doSync(): Promise<SyncResult> {
     const remote = this.remote;
-    if (this.state.mode !== 'account' || !remote) return { ok: true, pushed: 0, pending: 0, error: null };
+    if (this.state.mode !== 'account' || !remote)
+      return { ok: true, pushed: 0, pending: 0, error: null };
     let pushed = 0;
     try {
       // 1) push
@@ -434,12 +491,17 @@ export class CurioStore {
           s.prefs = { ...s.prefs, ...profile, theme, reduceMotion };
           recomputeScheduledFor(s, this.now());
         }
-        for (const p of progress) s.progress[p.articleId] = mergeProgress(s.progress[p.articleId], p);
+        for (const p of progress)
+          s.progress[p.articleId] = mergeProgress(s.progress[p.articleId], p);
         for (const [id, p] of Object.entries(s.progress)) {
-          if (p.completedAt) for (const a of Object.values(s.assignments)) if (a.articleId === id) a.status = 'completed';
+          if (p.completedAt)
+            for (const a of Object.values(s.assignments))
+              if (a.articleId === id) a.status = 'completed';
         }
         // Saved: server is the truth, except for changes still waiting in the outbox.
-        const pendingSaves = new Map(s.outbox.filter((o) => o.kind === 'save').map((o) => [o.articleId, o]));
+        const pendingSaves = new Map(
+          s.outbox.filter((o) => o.kind === 'save').map((o) => [o.articleId, o]),
+        );
         const next: LocalState['saved'] = {};
         for (const r of saved) next[r.articleId] = { savedAt: r.savedAt };
         for (const [id, op] of pendingSaves) {
@@ -493,10 +555,19 @@ export class CurioStore {
 
 // ── helpers ─────────────────────────────────────────────────────────────────
 
-const STATUS_RANK: Record<DailyReadingStatus, number> = { scheduled: 0, missed: 1, delivered: 2, opened: 3, completed: 4 };
+const STATUS_RANK: Record<DailyReadingStatus, number> = {
+  scheduled: 0,
+  missed: 1,
+  delivered: 2,
+  opened: 3,
+  completed: 4,
+};
 
 /** Statuses only move forward (a completed lesson never becomes "missed"). */
-export function strongerStatus(a: DailyReadingStatus | undefined, b: DailyReadingStatus): DailyReadingStatus {
+export function strongerStatus(
+  a: DailyReadingStatus | undefined,
+  b: DailyReadingStatus,
+): DailyReadingStatus {
   if (!a) return b;
   return STATUS_RANK[b] > STATUS_RANK[a] ? b : a;
 }
@@ -517,9 +588,23 @@ function sameTarget(a: OutboxOp, b: OutboxOp): boolean {
 }
 
 function assignLocally(s: LocalState, index: CatalogIndex, localDate: string) {
-  const history: AssignmentRecord[] = Object.values(s.assignments).map((a) => ({ articleId: a.articleId, localDate: a.localDate, slot: a.slot }));
-  const completed = new Set(Object.entries(s.progress).filter(([, p]) => p.completedAt).map(([id]) => id));
-  const picks = assignDay({ userId: s.userId, localDate, catalog: index.approved, history, completed });
+  const history: AssignmentRecord[] = Object.values(s.assignments).map((a) => ({
+    articleId: a.articleId,
+    localDate: a.localDate,
+    slot: a.slot,
+  }));
+  const completed = new Set(
+    Object.entries(s.progress)
+      .filter(([, p]) => p.completedAt)
+      .map(([id]) => id),
+  );
+  const picks = assignDay({
+    userId: s.userId,
+    localDate,
+    catalog: index.approved,
+    history,
+    completed,
+  });
   const slots = slotsForDate(localDate, s.prefs);
   for (const p of picks) {
     const key = deliveryKey(localDate, p.slot);
@@ -540,6 +625,8 @@ function recomputeScheduledFor(s: LocalState, now: Date) {
   const yesterday = addDays(localDateOf(now, s.prefs.timezone), -1);
   for (const a of Object.values(s.assignments)) {
     if (a.localDate < yesterday || a.status !== 'scheduled') continue;
-    a.scheduledFor = slotsForDate(a.localDate, s.prefs).find((x) => x.slot === a.slot)!.at.toISOString();
+    a.scheduledFor = slotsForDate(a.localDate, s.prefs)
+      .find((x) => x.slot === a.slot)!
+      .at.toISOString();
   }
 }

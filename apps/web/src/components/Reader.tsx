@@ -31,7 +31,11 @@ export function Reader({ slug }: { slug: string }) {
   }, [toast]);
 
   const progress = state?.progress[article.id];
-  const slotLabel = assignmentKey ? (assignmentKey.endsWith('morning') ? 'Morning reading' : 'Evening reading') : null;
+  const slotLabel = assignmentKey
+    ? assignmentKey.endsWith('morning')
+      ? 'Morning reading'
+      : 'Evening reading'
+    : null;
 
   const share = async () => {
     const url = absoluteUrl(`/read/${slug}`);
@@ -43,7 +47,8 @@ export function Reader({ slug }: { slug: string }) {
       await navigator.clipboard.writeText(url);
       setToast('Link copied to clipboard');
     } catch (e) {
-      if ((e as Error)?.name !== 'AbortError') setToast('Could not share — copy the address bar instead');
+      if ((e as Error)?.name !== 'AbortError')
+        setToast('Could not share — copy the address bar instead');
     }
   };
 
@@ -63,8 +68,20 @@ export function Reader({ slug }: { slug: string }) {
         completed={Boolean(progress?.completedAt)}
         initialProgress={progress?.progress ?? 0}
         reflections={state?.reflections.filter((r) => r.articleId === article.id) ?? []}
-        onToggleSave={() => store?.setSaved(article.id, !store.isSaved(article.id)).then(() => setToast(store.isSaved(article.id) ? 'Saved to your library' : 'Removed from your library'))}
-        onComplete={() => store?.complete(article.id).then(() => setToast('Lesson complete — a new star in your constellation'))}
+        onToggleSave={() =>
+          store
+            ?.setSaved(article.id, !store.isSaved(article.id))
+            .then(() =>
+              setToast(
+                store.isSaved(article.id) ? 'Saved to your library' : 'Removed from your library',
+              ),
+            )
+        }
+        onComplete={() =>
+          store
+            ?.complete(article.id)
+            .then(() => setToast('Lesson complete — a new star in your constellation'))
+        }
         onShare={share}
         onReflect={async (text) => {
           if (!store) throw new Error('Still loading');

@@ -67,7 +67,14 @@ export type OutboxOp =
   | { id: string; kind: 'reflection'; reflectionId: string; at: string }
   | { id: string; kind: 'profile'; at: string }
   | { id: string; kind: 'reading-status'; key: string; status: DailyReadingStatus; at: string }
-  | { id: string; kind: 'delivery-log'; key: string; outcome: DeliveryOutcome; detail: string | null; at: string };
+  | {
+      id: string;
+      kind: 'delivery-log';
+      key: string;
+      outcome: DeliveryOutcome;
+      detail: string | null;
+      at: string;
+    };
 
 export function defaultPrefs(timezone: string): LocalPrefs {
   return {
@@ -105,7 +112,11 @@ export function emptyState(userId: string, mode: LocalState['mode'], timezone: s
 export function mergeProgress(a: LocalProgress | undefined, b: LocalProgress): LocalProgress {
   if (!a) return { ...b, progress: b.completedAt ? 100 : b.progress };
   const completedAt =
-    a.completedAt && b.completedAt ? (a.completedAt < b.completedAt ? a.completedAt : b.completedAt) : (a.completedAt ?? b.completedAt);
+    a.completedAt && b.completedAt
+      ? a.completedAt < b.completedAt
+        ? a.completedAt
+        : b.completedAt
+      : (a.completedAt ?? b.completedAt);
   return {
     progress: completedAt ? 100 : Math.max(a.progress, b.progress),
     completedAt,

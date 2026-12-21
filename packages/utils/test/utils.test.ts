@@ -6,13 +6,19 @@ describe('utils', () => {
     expect(uuid()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
   it('retries with backoff then succeeds', async () => {
-    const fn = vi.fn().mockRejectedValueOnce(new Error('a')).mockRejectedValueOnce(new Error('b')).mockResolvedValue(7);
+    const fn = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('a'))
+      .mockRejectedValueOnce(new Error('b'))
+      .mockResolvedValue(7);
     await expect(retry(fn, { wait: async () => {} })).resolves.toBe(7);
     expect(fn).toHaveBeenCalledTimes(3);
   });
   it('stops retrying when told to', async () => {
     const fn = vi.fn().mockRejectedValue(new Error('fatal'));
-    await expect(retry(fn, { wait: async () => {}, shouldRetry: () => false })).rejects.toThrow('fatal');
+    await expect(retry(fn, { wait: async () => {}, shouldRetry: () => false })).rejects.toThrow(
+      'fatal',
+    );
     expect(fn).toHaveBeenCalledTimes(1);
   });
   it('caps backoff', () => {

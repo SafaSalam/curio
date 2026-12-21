@@ -27,12 +27,17 @@ export interface ArticleViewProps {
   resolveImage?: (src: string) => string;
 }
 
-const dateFmt = (iso: string) => new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(iso));
+const dateFmt = (iso: string) =>
+  new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'long', day: 'numeric' }).format(
+    new Date(iso),
+  );
 
 export function ArticleView(props: ArticleViewProps) {
   const { article, domainName, saved, completed } = props;
   const bodyRef = useRef<HTMLDivElement>(null);
-  const percent = useReadingTracker(bodyRef, (p, s) => props.onProgress?.(p, s), { scroller: props.scroller });
+  const percent = useReadingTracker(bodyRef, (p, s) => props.onProgress?.(p, s), {
+    scroller: props.scroller,
+  });
   const shown = completed ? 100 : Math.max(percent, 0);
   const resumeAt = props.initialProgress ?? 0;
   const [resumeDismissed, setResumeDismissed] = useState(false);
@@ -47,7 +52,14 @@ export function ArticleView(props: ArticleViewProps) {
 
   return (
     <article className="c-article-wrap" aria-labelledby="article-title">
-      <div className="c-progress" role="progressbar" aria-label="Reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={shown}>
+      <div
+        className="c-progress"
+        role="progressbar"
+        aria-label="Reading progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={shown}
+      >
         <span style={{ transform: `scaleX(${shown / 100})` }} />
       </div>
       {props.topSlot}
@@ -86,12 +98,23 @@ export function ArticleView(props: ArticleViewProps) {
       </header>
       <figure className="c-figure c-article__hero">
         <img className="c-hero" src={props.heroSrc} alt={article.heroImageAlt} />
-        {article.heroImageCredit ? <figcaption className="c-figcaption">{article.heroImageCredit}</figcaption> : null}
+        {article.heroImageCredit ? (
+          <figcaption className="c-figcaption">{article.heroImageCredit}</figcaption>
+        ) : null}
       </figure>
 
       <div className="c-article">
         {!completed && resumeAt > 5 && resumeAt < 95 && !resumeDismissed ? (
-          <div className="c-alert" role="status" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+          <div
+            className="c-alert"
+            role="status"
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: 24,
+            }}
+          >
             <span>You were {Math.round(resumeAt)}% of the way through.</span>
             <button className="c-btn c-btn--small c-btn--secondary" onClick={resume}>
               Resume reading
@@ -103,7 +126,11 @@ export function ArticleView(props: ArticleViewProps) {
         </div>
 
         {article.reflectionQuestion ? (
-          <Reflection question={article.reflectionQuestion} past={props.reflections ?? []} onReflect={props.onReflect} />
+          <Reflection
+            question={article.reflectionQuestion}
+            past={props.reflections ?? []}
+            onReflect={props.onReflect}
+          />
         ) : null}
 
         <section className="c-sources" aria-labelledby="sources-title">
@@ -129,7 +156,12 @@ export function ArticleView(props: ArticleViewProps) {
       <div className="c-actions" role="toolbar" aria-label="Lesson actions">
         <span className="c-meta">{completed ? 'Lesson complete' : `${shown}% read`}</span>
         <div className="c-actions__group">
-          <button className="c-icon-btn" aria-pressed={saved} aria-label={saved ? 'Remove from library' : 'Save to library'} onClick={props.onToggleSave}>
+          <button
+            className="c-icon-btn"
+            aria-pressed={saved}
+            aria-label={saved ? 'Remove from library' : 'Save to library'}
+            onClick={props.onToggleSave}
+          >
             <BookmarkIcon filled={saved} />
           </button>
           <button className="c-icon-btn" aria-label="Share this lesson" onClick={props.onShare}>
@@ -195,9 +227,19 @@ function Reflection({
           />
           <div className="c-reflection__row">
             <span className="c-help" aria-live="polite">
-              {state === 'saved' ? 'Saved privately.' : state === 'error' ? <span className="c-error-text">{error}</span> : 'Only you can see this.'}
+              {state === 'saved' ? (
+                'Saved privately.'
+              ) : state === 'error' ? (
+                <span className="c-error-text">{error}</span>
+              ) : (
+                'Only you can see this.'
+              )}
             </span>
-            <button className="c-btn c-btn--secondary c-btn--small" onClick={submit} disabled={!text.trim() || state === 'saving'}>
+            <button
+              className="c-btn c-btn--secondary c-btn--small"
+              onClick={submit}
+              disabled={!text.trim() || state === 'saving'}
+            >
               {state === 'saving' ? 'Saving…' : 'Save reflection'}
             </button>
           </div>

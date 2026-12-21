@@ -21,11 +21,24 @@ export function createHandler(deps: DeleteAccountDeps) {
     const origin = req.headers.get('Origin');
     const cors: Record<string, string> =
       origin && deps.allowedOrigins.includes(origin)
-        ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' }
+        ? {
+            'Access-Control-Allow-Origin': origin,
+            'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info',
+            'Access-Control-Allow-Methods': 'POST, OPTIONS',
+            Vary: 'Origin',
+          }
         : {};
-    const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...cors } });
+    const json = (status: number, body: unknown) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'Content-Type': 'application/json', ...cors },
+      });
 
-    if (req.method === 'OPTIONS') return new Response(null, { status: origin && cors['Access-Control-Allow-Origin'] ? 204 : 403, headers: cors });
+    if (req.method === 'OPTIONS')
+      return new Response(null, {
+        status: origin && cors['Access-Control-Allow-Origin'] ? 204 : 403,
+        headers: cors,
+      });
     if (req.method !== 'POST') return json(405, { error: 'Use POST' });
 
     const token = /^Bearer (.+)$/.exec(req.headers.get('Authorization') ?? '')?.[1];
@@ -37,7 +50,11 @@ export function createHandler(deps: DeleteAccountDeps) {
     } catch {
       /* handled below */
     }
-    if (!body || typeof body !== 'object' || (body as { confirm?: unknown }).confirm !== CONFIRMATION) {
+    if (
+      !body ||
+      typeof body !== 'object' ||
+      (body as { confirm?: unknown }).confirm !== CONFIRMATION
+    ) {
       return json(400, { error: `Send {"confirm": "${CONFIRMATION}"} to delete your account` });
     }
 
@@ -47,7 +64,9 @@ export function createHandler(deps: DeleteAccountDeps) {
     try {
       await deps.deleteUser(user.id);
     } catch {
-      return json(500, { error: 'Could not delete the account. Nothing was removed; try again later.' });
+      return json(500, {
+        error: 'Could not delete the account. Nothing was removed; try again later.',
+      });
     }
     return json(200, { deleted: true });
   };

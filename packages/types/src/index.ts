@@ -19,10 +19,24 @@ export type Slot = (typeof SLOTS)[number];
 export const EDITORIAL_STATUSES = ['draft', 'in_review', 'approved', 'retired'] as const;
 export type EditorialStatus = (typeof EDITORIAL_STATUSES)[number];
 
-export const DAILY_READING_STATUSES = ['scheduled', 'delivered', 'opened', 'completed', 'missed'] as const;
+export const DAILY_READING_STATUSES = [
+  'scheduled',
+  'delivered',
+  'opened',
+  'completed',
+  'missed',
+] as const;
 export type DailyReadingStatus = (typeof DAILY_READING_STATUSES)[number];
 
-export const SOURCE_TYPES = ['book', 'article', 'journal', 'encyclopedia', 'website', 'primary', 'report'] as const;
+export const SOURCE_TYPES = [
+  'book',
+  'article',
+  'journal',
+  'encyclopedia',
+  'website',
+  'primary',
+  'report',
+] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
 export const PLATFORMS = ['web', 'desktop', 'ios', 'android'] as const;

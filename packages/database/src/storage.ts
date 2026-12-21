@@ -53,7 +53,8 @@ export interface SqlExecutor {
   select<T>(sql: string, params: unknown[]): Promise<T[]>;
 }
 
-export const KV_SCHEMA = 'create table if not exists kv (key text primary key not null, value text not null)';
+export const KV_SCHEMA =
+  'create table if not exists kv (key text primary key not null, value text not null)';
 
 export class SqliteStorage implements StorageAdapter {
   private ready: Promise<unknown>;
@@ -62,7 +63,9 @@ export class SqliteStorage implements StorageAdapter {
   }
   async getItem(key: string) {
     await this.ready;
-    const rows = await this.db.select<{ value: string }>('select value from kv where key = $1', [key]);
+    const rows = await this.db.select<{ value: string }>('select value from kv where key = $1', [
+      key,
+    ]);
     return rows[0]?.value ?? null;
   }
   async setItem(key: string, value: string) {

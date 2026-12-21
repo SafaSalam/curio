@@ -44,7 +44,11 @@ export async function asCommitted<T>(
   }
 }
 
-export async function createUser(c: pg.Client, email: string, meta: Record<string, unknown> = {}): Promise<string> {
+export async function createUser(
+  c: pg.Client,
+  email: string,
+  meta: Record<string, unknown> = {},
+): Promise<string> {
   const r = await c.query<{ id: string }>(
     'insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id',
     [email, meta],

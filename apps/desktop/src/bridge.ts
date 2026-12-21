@@ -26,7 +26,8 @@ export const EVENTS = {
 export function isPopupAction(v: unknown): v is PopupAction {
   if (!v || typeof v !== 'object') return false;
   const a = v as Record<string, unknown>;
-  const str = (k: string) => typeof a[k] === 'string' && (a[k] as string).length > 0 && (a[k] as string).length < 4000;
+  const str = (k: string) =>
+    typeof a[k] === 'string' && (a[k] as string).length > 0 && (a[k] as string).length < 4000;
   switch (a.type) {
     case 'opened':
       return str('key');
@@ -46,14 +47,19 @@ export function isPopupAction(v: unknown): v is PopupAction {
 }
 
 /** Applies a popup action to the store. Unknown articles are ignored. */
-export async function applyPopupAction(store: CurioStore, action: PopupAction, showMain: (route: string) => Promise<void>): Promise<void> {
+export async function applyPopupAction(
+  store: CurioStore,
+  action: PopupAction,
+  showMain: (route: string) => Promise<void>,
+): Promise<void> {
   const known = (id: string) => store.index.byId.has(id);
   switch (action.type) {
     case 'opened':
       if (store.state.assignments[action.key]) await store.setReadingStatus(action.key, 'opened');
       return;
     case 'progress':
-      if (known(action.articleId)) await store.recordProgress(action.articleId, action.percent, action.seconds);
+      if (known(action.articleId))
+        await store.recordProgress(action.articleId, action.percent, action.seconds);
       return;
     case 'complete':
       if (known(action.articleId)) await store.complete(action.articleId);
@@ -71,12 +77,18 @@ export async function applyPopupAction(store: CurioStore, action: PopupAction, s
 }
 
 /** Main window side: serve state to the popup and execute its actions. */
-export async function servePopup(store: CurioStore, showMain: (route: string) => Promise<void>): Promise<() => void> {
+export async function servePopup(
+  store: CurioStore,
+  showMain: (route: string) => Promise<void>,
+): Promise<() => void> {
   const push = (s: LocalState) => void emitTo('popup', EVENTS.state, s).catch(() => {});
   const unsubscribe = store.subscribe(push);
   const offRequest = await on(EVENTS.requestState, () => push(store.state));
   const offAction = await on<unknown>(EVENTS.action, (payload) => {
-    if (isPopupAction(payload)) void applyPopupAction(store, payload, showMain).catch((e) => console.error('popup action failed', e));
+    if (isPopupAction(payload))
+      void applyPopupAction(store, payload, showMain).catch((e) =>
+        console.error('popup action failed', e),
+      );
   });
   return () => {
     unsubscribe();

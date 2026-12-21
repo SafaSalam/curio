@@ -5,3 +5,11 @@ supabase/seed/*.sql
 apps/desktop/src-tauri/target
 .next
 dist
+apps/desktop/src-tauri/gen
+apps/desktop/src-tauri/capabilities
+**/deno.lock
+.expo
+apps/web/public/heroes
+**/tokens.generated.css
+apps/mobile/dist
+apps/web/next-env.d.ts

@@ -21,9 +21,22 @@ export default function CallbackPage() {
   }, [authReady, user, router]);
   useEffect(() => {
     if (!supabase) return;
-    const t = window.setTimeout(() => setError((e) => e ?? 'Sign-in did not complete. Please try again.'), 10_000);
+    const t = window.setTimeout(
+      () => setError((e) => e ?? 'Sign-in did not complete. Please try again.'),
+      10_000,
+    );
     return () => window.clearTimeout(t);
   }, [supabase]);
 
-  return <div className="page max-w-[520px] pt-14">{error ? <p className="c-alert c-alert--error" role="alert">{error}</p> : <LoadingState label="Signing you in" />}</div>;
+  return (
+    <div className="page max-w-[520px] pt-14">
+      {error ? (
+        <p className="c-alert c-alert--error" role="alert">
+          {error}
+        </p>
+      ) : (
+        <LoadingState label="Signing you in" />
+      )}
+    </div>
+  );
 }

@@ -29,8 +29,18 @@ export interface RetryOptions {
 }
 
 /** Retry with exponential backoff and full jitter. */
-export async function retry<T>(fn: (attempt: number) => Promise<T>, opts: RetryOptions = {}): Promise<T> {
-  const { retries = 4, baseMs = 400, maxMs = 15_000, shouldRetry = () => true, onRetry, wait = sleep } = opts;
+export async function retry<T>(
+  fn: (attempt: number) => Promise<T>,
+  opts: RetryOptions = {},
+): Promise<T> {
+  const {
+    retries = 4,
+    baseMs = 400,
+    maxMs = 15_000,
+    shouldRetry = () => true,
+    onRetry,
+    wait = sleep,
+  } = opts;
   for (let attempt = 0; ; attempt++) {
     try {
       return await fn(attempt);
@@ -85,12 +95,17 @@ export function isEmail(s: string): boolean {
 export function passwordProblem(pw: string): string | null {
   if (pw.length < 8) return 'Use at least 8 characters.';
   if (pw.length > 128) return 'Use at most 128 characters.';
-  if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) return 'Include at least one letter and one number.';
+  if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw))
+    return 'Include at least one letter and one number.';
   return null;
 }
 
 export function formatClock(time: string, locale?: string): string {
   const [h, m] = time.split(':').map(Number);
   const d = new Date(Date.UTC(2000, 0, 1, h, m));
-  return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(d);
+  return new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  }).format(d);
 }

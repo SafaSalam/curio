@@ -5,7 +5,15 @@ import type { ReactNode } from 'react';
 import { EmptyState } from '@curio/ui';
 import { useCurio } from '@/lib/curio';
 
-export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+export function AuthShell({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+}) {
   const { supabase } = useCurio();
   return (
     <div className="page pt-14 max-w-[460px]">
@@ -15,8 +23,16 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         {supabase ? (
           children
         ) : (
-          <EmptyState title="Accounts aren't enabled here" action={<Link href="/" className="c-btn c-btn--primary no-underline">Keep reading as a guest</Link>}>
-            This deployment has no Supabase project configured, so Curio runs in guest mode on this device.
+          <EmptyState
+            title="Accounts aren't enabled here"
+            action={
+              <Link href="/" className="c-btn c-btn--primary no-underline">
+                Keep reading as a guest
+              </Link>
+            }
+          >
+            This deployment has no Supabase project configured, so Curio runs in guest mode on this
+            device.
           </EmptyState>
         )}
       </div>
@@ -24,10 +40,16 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
   );
 }
 
-export function Field({ id, label, ...rest }: { id: string; label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+export function Field({
+  id,
+  label,
+  ...rest
+}: { id: string; label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div>
-      <label htmlFor={id} className="c-label">{label}</label>
+      <label htmlFor={id} className="c-label">
+        {label}
+      </label>
       <input id={id} className="c-input" {...rest} />
     </div>
   );
@@ -40,7 +62,10 @@ export function GoogleButton() {
       type="button"
       className="c-btn c-btn--secondary w-full"
       onClick={() =>
-        supabase?.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/auth/callback` } })
+        supabase?.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: `${window.location.origin}/auth/callback` },
+        })
       }
     >
       Continue with Google

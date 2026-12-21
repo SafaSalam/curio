@@ -1,6 +1,11 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { DailyReadingStatus, Platform, Slot } from '@curio/types';
-import { PermanentRemoteError, type RemoteApi, type RemoteProfile, type RemoteReading } from './remote';
+import {
+  PermanentRemoteError,
+  type RemoteApi,
+  type RemoteProfile,
+  type RemoteReading,
+} from './remote';
 import type { DeliveryOutcome, LocalPrefs, LocalProgress, LocalReflection } from './state';
 
 export interface SupabaseConfig {
@@ -9,7 +14,10 @@ export interface SupabaseConfig {
 }
 
 /** Read public Supabase config; returns null when not configured (guest-only builds). */
-export function supabaseConfigFrom(url: string | undefined, anonKey: string | undefined): SupabaseConfig | null {
+export function supabaseConfigFrom(
+  url: string | undefined,
+  anonKey: string | undefined,
+): SupabaseConfig | null {
   if (!url || !anonKey || url.includes('your-project-ref')) return null;
   if (!/^https?:\/\//.test(url)) return null;
   return { url, anonKey };
@@ -17,7 +25,14 @@ export function supabaseConfigFrom(url: string | undefined, anonKey: string | un
 
 export function createSupabase(
   config: SupabaseConfig,
-  options: { storage?: { getItem(k: string): unknown; setItem(k: string, v: string): unknown; removeItem(k: string): unknown }; detectSessionInUrl?: boolean } = {},
+  options: {
+    storage?: {
+      getItem(k: string): unknown;
+      setItem(k: string, v: string): unknown;
+      removeItem(k: string): unknown;
+    };
+    detectSessionInUrl?: boolean;
+  } = {},
 ): SupabaseClient {
   return createClient(config.url, config.anonKey, {
     auth: {
@@ -68,7 +83,11 @@ export class SupabaseRemote implements RemoteApi {
   ) {}
 
   async fetchProfile(): Promise<RemoteProfile | null> {
-    const { data, error } = await this.sb.from('profiles').select('*').eq('id', this.userId).maybeSingle();
+    const { data, error } = await this.sb
+      .from('profiles')
+      .select('*')
+      .eq('id', this.userId)
+      .maybeSingle();
     check(error, 'fetch profile');
     if (!data) return null;
     return {
@@ -99,7 +118,10 @@ export class SupabaseRemote implements RemoteApi {
   }
 
   async assign(fromDate: string, days: number): Promise<RemoteReading[]> {
-    const { data, error } = await this.sb.rpc('assign_daily_readings', { p_from: fromDate, p_days: days });
+    const { data, error } = await this.sb.rpc('assign_daily_readings', {
+      p_from: fromDate,
+      p_days: days,
+    });
     check(error, 'assign readings');
     return ((data ?? []) as ReadingRow[]).map(toReading);
   }
@@ -128,7 +150,9 @@ export class SupabaseRemote implements RemoteApi {
   async fetchProgress() {
     const { data, error } = await this.sb
       .from('reading_progress')
-      .select('article_id, progress_percentage, completed_at, reading_duration_seconds, updated_at');
+      .select(
+        'article_id, progress_percentage, completed_at, reading_duration_seconds, updated_at',
+      );
     check(error, 'fetch progress');
     return (data ?? []).map((r) => ({
       articleId: r.article_id as string,
@@ -157,23 +181,35 @@ export class SupabaseRemote implements RemoteApi {
   async fetchSaved() {
     const { data, error } = await this.sb.from('saved_articles').select('article_id, saved_at');
     check(error, 'fetch saved');
-    return (data ?? []).map((r) => ({ articleId: r.article_id as string, savedAt: new Date(r.saved_at).toISOString() }));
+    return (data ?? []).map((r) => ({
+      articleId: r.article_id as string,
+      savedAt: new Date(r.saved_at).toISOString(),
+    }));
   }
 
   async setSaved(articleId: string, saved: boolean, at: string): Promise<void> {
     if (saved) {
       const { error } = await this.sb
         .from('saved_articles')
-        .upsert({ user_id: this.userId, article_id: articleId, saved_at: at }, { onConflict: 'user_id,article_id', ignoreDuplicates: true });
+        .upsert(
+          { user_id: this.userId, article_id: articleId, saved_at: at },
+          { onConflict: 'user_id,article_id', ignoreDuplicates: true },
+        );
       check(error, 'save article');
     } else {
-      const { error } = await this.sb.from('saved_articles').delete().eq('user_id', this.userId).eq('article_id', articleId);
+      const { error } = await this.sb
+        .from('saved_articles')
+        .delete()
+        .eq('user_id', this.userId)
+        .eq('article_id', articleId);
       check(error, 'unsave article');
     }
   }
 
   async fetchReflections(): Promise<LocalReflection[]> {
-    const { data, error } = await this.sb.from('reflections').select('id, article_id, response, created_at');
+    const { data, error } = await this.sb
+      .from('reflections')
+      .select('id, article_id, response, created_at');
     check(error, 'fetch reflections');
     return (data ?? []).map((r) => ({
       id: r.id as string,
@@ -184,13 +220,25 @@ export class SupabaseRemote implements RemoteApi {
   }
 
   async insertReflection(r: LocalReflection): Promise<void> {
-    const { error } = await this.sb
-      .from('reflections')
-      .upsert({ id: r.id, user_id: this.userId, article_id: r.articleId, response: r.response, created_at: r.createdAt }, { onConflict: 'id', ignoreDuplicates: true });
+    const { error } = await this.sb.from('reflections').upsert(
+      {
+        id: r.id,
+        user_id: this.userId,
+        article_id: r.articleId,
+        response: r.response,
+        created_at: r.createdAt,
+      },
+      { onConflict: 'id', ignoreDuplicates: true },
+    );
     check(error, 'save reflection');
   }
 
-  async logDelivery(key: string, outcome: DeliveryOutcome, detail: string | null, deviceId: string | null): Promise<void> {
+  async logDelivery(
+    key: string,
+    outcome: DeliveryOutcome,
+    detail: string | null,
+    deviceId: string | null,
+  ): Promise<void> {
     const { error } = await this.sb
       .from('delivery_events')
       .insert({ user_id: this.userId, delivery_key: key, outcome, detail, device_id: deviceId });
@@ -199,16 +247,31 @@ export class SupabaseRemote implements RemoteApi {
     check(error, 'log delivery');
   }
 
-  async registerDevice(d: { id: string; platform: Platform; pushToken: string | null; label: string | null }): Promise<void> {
+  async registerDevice(d: {
+    id: string;
+    platform: Platform;
+    pushToken: string | null;
+    label: string | null;
+  }): Promise<void> {
     const { error } = await this.sb.from('devices').upsert(
-      { id: d.id, user_id: this.userId, platform: d.platform, push_token: d.pushToken, label: d.label, last_seen_at: new Date().toISOString() },
+      {
+        id: d.id,
+        user_id: this.userId,
+        platform: d.platform,
+        push_token: d.pushToken,
+        label: d.label,
+        last_seen_at: new Date().toISOString(),
+      },
       { onConflict: 'id' },
     );
     check(error, 'register device');
   }
 
   async listDevices() {
-    const { data, error } = await this.sb.from('devices').select('id, platform, label, last_seen_at').order('last_seen_at', { ascending: false });
+    const { data, error } = await this.sb
+      .from('devices')
+      .select('id, platform, label, last_seen_at')
+      .order('last_seen_at', { ascending: false });
     check(error, 'list devices');
     return (data ?? []).map((r) => ({
       id: r.id as string,

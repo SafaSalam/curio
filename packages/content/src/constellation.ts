@@ -70,7 +70,10 @@ export function layoutDomains(domains: Topic[]): Map<string, { x: number; y: num
   return out;
 }
 
-export function buildConstellation(catalog: Catalog, completedArticleIds: Iterable<string>): Constellation {
+export function buildConstellation(
+  catalog: Catalog,
+  completedArticleIds: Iterable<string>,
+): Constellation {
   const topicsById = new Map(catalog.topics.map((t) => [t.id, t]));
   const topicsBySlug = new Map(catalog.topics.map((t) => [t.slug, t]));
   const domains = catalog.topics.filter((t) => t.parentTopicId === null);
@@ -157,7 +160,12 @@ export function buildConstellation(catalog: Catalog, completedArticleIds: Iterab
       milestone('week', 'Fourteen lessons — a full week of curiosity', count, 14),
       milestone('cartographer', 'Cartographer — explore 7 domains', domainsExplored, 7),
       milestone('polymath', 'Polymath — touch every domain', domainsExplored, domains.length),
-      milestone('bridge-builder', 'Bridge builder — 10 cross-topic links', edges.filter((e) => e.kind === 'relation').length, 10),
+      milestone(
+        'bridge-builder',
+        'Bridge builder — 10 cross-topic links',
+        edges.filter((e) => e.kind === 'relation').length,
+        10,
+      ),
     ],
   };
 }

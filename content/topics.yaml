@@ -5,19 +5,95 @@
 #              The knowledge constellation only draws edges listed here
 #              (plus concept → home-domain links). Never invent links.
 domains:
-  - { slug: history, name: History, theme: amber, description: How people lived, ruled, built and remembered. }
-  - { slug: current-affairs, name: Current Affairs, theme: oxblood, description: The structures behind today's headlines. }
-  - { slug: political-science, name: Political Science, theme: violet, description: Power, institutions and collective choice. }
-  - { slug: philosophy, name: Philosophy, theme: sage, description: Old questions about knowledge, ethics and being. }
-  - { slug: religion, name: Religion & Theology, theme: ochre, description: Faith, practice and sacred texts across traditions. }
-  - { slug: computer-science, name: Computer Science, theme: blue, description: Algorithms, machines and the limits of computation. }
-  - { slug: artificial-intelligence, name: Artificial Intelligence, theme: teal, description: Machines that learn — and the people who build them. }
-  - { slug: physics-mathematics, name: Physics & Mathematics, theme: indigo, description: The patterns underneath the physical world. }
-  - { slug: psychology-sociology, name: Psychology & Sociology, theme: rose, description: Minds, behaviour and societies. }
-  - { slug: linguistics, name: Languages & Linguistics, theme: olive, description: How language works, changes and shapes thought. }
-  - { slug: art-culture, name: Art & Culture, theme: crimson, description: Making, seeing and listening. }
-  - { slug: geography-anthropology, name: Geography & Anthropology, theme: moss, description: Places, peoples and the human story. }
-  - { slug: curiosities, name: Curiosities, theme: mauve, description: Niche, surprising corners of knowledge. }
+  - {
+      slug: history,
+      name: History,
+      theme: amber,
+      description: How people lived,
+      ruled,
+      built and remembered.,
+    }
+  - {
+      slug: current-affairs,
+      name: Current Affairs,
+      theme: oxblood,
+      description: The structures behind today's headlines.,
+    }
+  - {
+      slug: political-science,
+      name: Political Science,
+      theme: violet,
+      description: Power,
+      institutions and collective choice.,
+    }
+  - {
+      slug: philosophy,
+      name: Philosophy,
+      theme: sage,
+      description: Old questions about knowledge,
+      ethics and being.,
+    }
+  - {
+      slug: religion,
+      name: Religion & Theology,
+      theme: ochre,
+      description: Faith,
+      practice and sacred texts across traditions.,
+    }
+  - {
+      slug: computer-science,
+      name: Computer Science,
+      theme: blue,
+      description: Algorithms,
+      machines and the limits of computation.,
+    }
+  - {
+      slug: artificial-intelligence,
+      name: Artificial Intelligence,
+      theme: teal,
+      description: Machines that learn — and the people who build them.,
+    }
+  - {
+      slug: physics-mathematics,
+      name: Physics & Mathematics,
+      theme: indigo,
+      description: The patterns underneath the physical world.,
+    }
+  - {
+      slug: psychology-sociology,
+      name: Psychology & Sociology,
+      theme: rose,
+      description: Minds,
+      behaviour and societies.,
+    }
+  - {
+      slug: linguistics,
+      name: Languages & Linguistics,
+      theme: olive,
+      description: How language works,
+      changes and shapes thought.,
+    }
+  - {
+      slug: art-culture,
+      name: Art & Culture,
+      theme: crimson,
+      description: Making,
+      seeing and listening.,
+    }
+  - {
+      slug: geography-anthropology,
+      name: Geography & Anthropology,
+      theme: moss,
+      description: Places,
+      peoples and the human story.,
+    }
+  - {
+      slug: curiosities,
+      name: Curiosities,
+      theme: mauve,
+      description: Niche,
+      surprising corners of knowledge.,
+    }
 
 concepts:
   # history
@@ -79,7 +155,11 @@ concepts:
   - { slug: transformers, name: Transformers, parent: artificial-intelligence }
   - { slug: turing-test, name: The Turing Test, parent: artificial-intelligence }
   - { slug: chatbots, name: Chatbots, parent: artificial-intelligence }
-  - { slug: human-computer-interaction, name: Human–Computer Interaction, parent: artificial-intelligence }
+  - {
+      slug: human-computer-interaction,
+      name: Human–Computer Interaction,
+      parent: artificial-intelligence,
+    }
   # physics & maths
   - { slug: geometry, name: Geometry, parent: physics-mathematics }
   - { slug: probability, name: Probability, parent: physics-mathematics }

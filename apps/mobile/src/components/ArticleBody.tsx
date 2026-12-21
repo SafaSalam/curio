@@ -30,9 +30,15 @@ function InlineText({ nodes }: { nodes: Inline[] }) {
               </Text>
             );
           case 'link': {
-            if (!isSafeUrl(n.href) || !/^https?:/.test(n.href)) return <InlineText key={i} nodes={n.children} />;
+            if (!isSafeUrl(n.href) || !/^https?:/.test(n.href))
+              return <InlineText key={i} nodes={n.children} />;
             return (
-              <Text key={i} accessibilityRole="link" style={{ color: t.link, textDecorationLine: 'underline' }} onPress={() => void Linking.openURL(n.href)}>
+              <Text
+                key={i}
+                accessibilityRole="link"
+                style={{ color: t.link, textDecorationLine: 'underline' }}
+                onPress={() => void Linking.openURL(n.href)}
+              >
                 <InlineText nodes={n.children} />
               </Text>
             );
@@ -53,7 +59,16 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
         switch (b.type) {
           case 'heading':
             return (
-              <Serif key={i} accessibilityRole="header" style={{ fontFamily: fonts.serifSemibold, fontSize: b.level === 2 ? 25 : 21, lineHeight: b.level === 2 ? 31 : 27, marginTop: 12 }}>
+              <Serif
+                key={i}
+                accessibilityRole="header"
+                style={{
+                  fontFamily: fonts.serifSemibold,
+                  fontSize: b.level === 2 ? 25 : 21,
+                  lineHeight: b.level === 2 ? 31 : 27,
+                  marginTop: 12,
+                }}
+              >
                 {b.text}
               </Serif>
             );
@@ -65,11 +80,24 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
             );
           case 'pullquote':
             return (
-              <View key={i} style={{ borderLeftWidth: 3, borderLeftColor: t.quoteMark, paddingLeft: 18, paddingVertical: 6, marginVertical: 10 }}>
+              <View
+                key={i}
+                style={{
+                  borderLeftWidth: 3,
+                  borderLeftColor: t.quoteMark,
+                  paddingLeft: 18,
+                  paddingVertical: 6,
+                  marginVertical: 10,
+                }}
+              >
                 <Serif style={{ fontFamily: fonts.serifItalic, fontSize: 23, lineHeight: 33 }}>
                   <InlineText nodes={b.children} />
                 </Serif>
-                {b.attribution ? <Serif style={{ fontSize: 15, color: t.textMuted, marginTop: 6 }}>— {b.attribution}</Serif> : null}
+                {b.attribution ? (
+                  <Serif style={{ fontSize: 15, color: t.textMuted, marginTop: 6 }}>
+                    — {b.attribution}
+                  </Serif>
+                ) : null}
               </View>
             );
           case 'list':
@@ -77,7 +105,9 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
               <View key={i} style={{ gap: 8 }}>
                 {b.items.map((item, j) => (
                   <View key={j} style={{ flexDirection: 'row' }}>
-                    <Serif style={{ ...body, width: 26, color: t.accent }}>{b.ordered ? `${j + 1}.` : '•'}</Serif>
+                    <Serif style={{ ...body, width: 26, color: t.accent }}>
+                      {b.ordered ? `${j + 1}.` : '•'}
+                    </Serif>
                     <Serif style={{ ...body, flex: 1 }}>
                       <InlineText nodes={item} />
                     </Serif>
@@ -86,7 +116,9 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
               </View>
             );
           case 'rule':
-            return <View key={i} style={{ height: 1, backgroundColor: t.rule, marginVertical: 12 }} />;
+            return (
+              <View key={i} style={{ height: 1, backgroundColor: t.rule, marginVertical: 12 }} />
+            );
           case 'image':
             // Lessons ship with generative heroes only; inline images are a web feature for now.
             return b.caption ? (

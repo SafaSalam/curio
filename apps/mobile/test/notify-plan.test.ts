@@ -8,12 +8,21 @@ import { toQuestionMarks } from '../src/storage-sql';
 import { scheduleProblem } from '../src/schedule-rules';
 
 const require = createRequire(import.meta.url);
-const catalog = JSON.parse(readFileSync(require.resolve('@curio/content/catalog.json'), 'utf8')) as Catalog;
+const catalog = JSON.parse(
+  readFileSync(require.resolve('@curio/content/catalog.json'), 'utf8'),
+) as Catalog;
 const index = new CatalogIndex(catalog);
 
 let clock = new Date('2026-03-10T06:00:00Z');
 async function open(timezone = 'Asia/Karachi') {
-  const store = await CurioStore.open({ storage: new MemoryStorage(), catalog, platform: 'android', deviceId: 'phone', timezone, now: () => clock });
+  const store = await CurioStore.open({
+    storage: new MemoryStorage(),
+    catalog,
+    platform: 'android',
+    deviceId: 'phone',
+    timezone,
+    now: () => clock,
+  });
   await store.ensureAssignments();
   return store;
 }
@@ -23,7 +32,14 @@ describe('mobile notification plan', () => {
     clock = new Date('2026-03-10T02:00:00Z'); // 07:00 in Karachi
     const store = await open();
     const plan = planNotifications(store.state, index, clock);
-    expect(plan.map((p) => p.key)).toEqual(['2026-03-10:morning', '2026-03-10:evening', '2026-03-11:morning', '2026-03-11:evening', '2026-03-12:morning', '2026-03-12:evening']);
+    expect(plan.map((p) => p.key)).toEqual([
+      '2026-03-10:morning',
+      '2026-03-10:evening',
+      '2026-03-11:morning',
+      '2026-03-11:evening',
+      '2026-03-12:morning',
+      '2026-03-12:evening',
+    ]);
     const first = plan[0]!;
     expect(first.at.toISOString()).toBe('2026-03-10T04:00:00.000Z'); // 09:00 PKT
     expect(first.title).toBe('Curio · Morning reading');
@@ -66,15 +82,43 @@ describe('mobile notification plan', () => {
 
 describe('mobile helpers', () => {
   it('converts numbered SQL placeholders for expo-sqlite', () => {
-    expect(toQuestionMarks('insert into kv (key, value) values ($1, $2) on conflict (key) do update set value = $2')).toBe(
+    expect(
+      toQuestionMarks(
+        'insert into kv (key, value) values ($1, $2) on conflict (key) do update set value = $2',
+      ),
+    ).toBe(
       'insert into kv (key, value) values (?1, ?2) on conflict (key) do update set value = ?2',
     );
   });
 
   it('validates the delivery schedule', () => {
-    expect(scheduleProblem({ morningDeliveryTime: '09:00', eveningDeliveryTime: '19:00', timezone: 'UTC' })).toBeNull();
-    expect(scheduleProblem({ morningDeliveryTime: '9am', eveningDeliveryTime: '19:00', timezone: 'UTC' })).toMatch(/Morning/);
-    expect(scheduleProblem({ morningDeliveryTime: '20:00', eveningDeliveryTime: '19:00', timezone: 'UTC' })).toMatch(/before/);
-    expect(scheduleProblem({ morningDeliveryTime: '09:00', eveningDeliveryTime: '19:00', timezone: 'Mars/Olympus' })).toMatch(/timezone/);
+    expect(
+      scheduleProblem({
+        morningDeliveryTime: '09:00',
+        eveningDeliveryTime: '19:00',
+        timezone: 'UTC',
+      }),
+    ).toBeNull();
+    expect(
+      scheduleProblem({
+        morningDeliveryTime: '9am',
+        eveningDeliveryTime: '19:00',
+        timezone: 'UTC',
+      }),
+    ).toMatch(/Morning/);
+    expect(
+      scheduleProblem({
+        morningDeliveryTime: '20:00',
+        eveningDeliveryTime: '19:00',
+        timezone: 'UTC',
+      }),
+    ).toMatch(/before/);
+    expect(
+      scheduleProblem({
+        morningDeliveryTime: '09:00',
+        eveningDeliveryTime: '19:00',
+        timezone: 'Mars/Olympus',
+      }),
+    ).toMatch(/timezone/);
   });
 });

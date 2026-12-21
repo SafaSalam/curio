@@ -31,7 +31,15 @@
       "expo-sqlite",
       "expo-font",
       "expo-status-bar",
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#FBF5EC", "dark": { "backgroundColor": "#12100D" } }],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#FBF5EC",
+          "dark": { "backgroundColor": "#12100D" }
+        }
+      ],
       ["expo-notifications", { "color": "#6B2226" }]
     ],
     "experiments": {

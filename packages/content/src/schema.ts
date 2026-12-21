@@ -18,7 +18,8 @@ export interface ArticleFrontmatter {
   sources: ArticleSource[];
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
 /** Validate raw frontmatter; collects every problem before throwing. */
@@ -44,13 +45,18 @@ export function validateFrontmatter(
 
   const concepts = Array.isArray(raw.concepts) ? raw.concepts.map(String) : [];
   if (concepts.length === 0) problems.push('"concepts" needs at least one topic slug');
-  for (const c of concepts) if (!ctx.concepts.has(c)) problems.push(`unknown concept "${c}" (add it to content/topics.yaml)`);
+  for (const c of concepts)
+    if (!ctx.concepts.has(c))
+      problems.push(`unknown concept "${c}" (add it to content/topics.yaml)`);
 
-  const publishedRaw = raw.published instanceof Date ? raw.published.toISOString().slice(0, 10) : str(raw.published);
-  if (!publishedRaw || !/^\d{4}-\d{2}-\d{2}$/.test(publishedRaw)) problems.push('"published" must be YYYY-MM-DD');
+  const publishedRaw =
+    raw.published instanceof Date ? raw.published.toISOString().slice(0, 10) : str(raw.published);
+  if (!publishedRaw || !/^\d{4}-\d{2}-\d{2}$/.test(publishedRaw))
+    problems.push('"published" must be YYYY-MM-DD');
 
   const status = (str(raw.status) ?? 'approved') as ArticleFrontmatter['status'];
-  if (!['draft', 'in_review', 'approved', 'retired'].includes(status)) problems.push(`invalid status "${status}"`);
+  if (!['draft', 'in_review', 'approved', 'retired'].includes(status))
+    problems.push(`invalid status "${status}"`);
 
   const sources: ArticleSource[] = [];
   if (!Array.isArray(raw.sources) || raw.sources.length < 2) {
@@ -63,7 +69,8 @@ export function validateFrontmatter(
       const url = str(s.url);
       if (!title) problems.push(`source ${i + 1} needs a title`);
       if (!SOURCE_TYPES.includes(type)) problems.push(`source ${i + 1} has invalid type "${type}"`);
-      if (url && !/^https:\/\/[^\s]+$/.test(url)) problems.push(`source ${i + 1} url must be https`);
+      if (url && !/^https:\/\/[^\s]+$/.test(url))
+        problems.push(`source ${i + 1} url must be https`);
       if (!url && !str(s.publisher)) problems.push(`source ${i + 1} needs a url or a publisher`);
       sources.push({
         title: title ?? '',

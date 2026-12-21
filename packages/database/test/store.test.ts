@@ -15,12 +15,23 @@ const quiet = () => createLogger('test', []);
 function clock(iso: string) {
   let t = new Date(iso).getTime();
   const now = () => new Date(t);
-  return { now, set: (s: string) => (t = new Date(s).getTime()), advance: (ms: number) => (t += ms) };
+  return {
+    now,
+    set: (s: string) => (t = new Date(s).getTime()),
+    advance: (ms: number) => (t += ms),
+  };
 }
 
 async function guest(nowIso = '2026-06-01T08:00:00Z', storage = new MemoryStorage()) {
   const c = clock(nowIso);
-  const store = await CurioStore.open({ storage, catalog, platform: 'web', now: c.now, timezone: 'UTC', logger: quiet() });
+  const store = await CurioStore.open({
+    storage,
+    catalog,
+    platform: 'web',
+    now: c.now,
+    timezone: 'UTC',
+    logger: quiet(),
+  });
   return { store, clock: c, storage };
 }
 
@@ -42,7 +53,13 @@ describe('guest mode', () => {
     const id = store.today().morning!.articleId;
     await store.setSaved(id, true);
     await store.recordProgress(id, 40, 30);
-    const reopened = await CurioStore.open({ storage, catalog, platform: 'web', now: () => new Date('2026-06-01T09:00:00Z'), logger: quiet() });
+    const reopened = await CurioStore.open({
+      storage,
+      catalog,
+      platform: 'web',
+      now: () => new Date('2026-06-01T09:00:00Z'),
+      logger: quiet(),
+    });
     expect(reopened.today().morning!.articleId).toBe(id);
     expect(reopened.isSaved(id)).toBe(true);
     expect(reopened.progressOf(id)!.progress).toBe(40);
@@ -132,11 +149,26 @@ describe('scheduling scenarios', () => {
     await store.ensureAssignments();
     await store.runScheduler();
     c.set('2026-06-03T19:30:00Z');
-    const restarted = await CurioStore.open({ storage, catalog, platform: 'desktop', now: c.now, logger: quiet() });
+    const restarted = await CurioStore.open({
+      storage,
+      catalog,
+      platform: 'desktop',
+      now: c.now,
+      logger: quiet(),
+    });
     const due = await restarted.runScheduler();
     expect(due?.key).toBe('2026-06-03:evening');
-    const missed = Object.entries(restarted.state.deliveries).filter(([, d]) => d.outcome === 'missed').map(([k]) => k).sort();
-    expect(missed).toEqual(['2026-06-01:evening', '2026-06-01:morning', '2026-06-02:evening', '2026-06-02:morning', '2026-06-03:morning']);
+    const missed = Object.entries(restarted.state.deliveries)
+      .filter(([, d]) => d.outcome === 'missed')
+      .map(([k]) => k)
+      .sort();
+    expect(missed).toEqual([
+      '2026-06-01:evening',
+      '2026-06-01:morning',
+      '2026-06-02:evening',
+      '2026-06-02:morning',
+      '2026-06-03:morning',
+    ]);
     expect(restarted.state.assignments['2026-06-01:morning']!.status).toBe('missed');
     // archive keeps them; no backlog is pushed into today
     expect(restarted.history().length).toBeGreaterThanOrEqual(6);
@@ -154,9 +186,19 @@ describe('scheduling scenarios', () => {
 });
 
 describe('account sync', () => {
-  async function account(server: FakeServer, nowIso = '2026-06-01T08:00:00Z', storage = new MemoryStorage()) {
+  async function account(
+    server: FakeServer,
+    nowIso = '2026-06-01T08:00:00Z',
+    storage = new MemoryStorage(),
+  ) {
     const c = clock(nowIso);
-    const store = await CurioStore.open({ storage, catalog, platform: 'web', now: c.now, logger: quiet() });
+    const store = await CurioStore.open({
+      storage,
+      catalog,
+      platform: 'web',
+      now: c.now,
+      logger: quiet(),
+    });
     await store.signIn(server.userId, 'reader@example.org', server.api());
     return { store, clock: c, storage };
   }
@@ -165,7 +207,9 @@ describe('account sync', () => {
     const server = new FakeServer(catalog);
     const { store } = await account(server);
     await store.ensureAssignments();
-    expect(store.today().morning!.articleId).toBe(server.readings.get('2026-06-01:morning')!.articleId);
+    expect(store.today().morning!.articleId).toBe(
+      server.readings.get('2026-06-01:morning')!.articleId,
+    );
     expect(store.today().morning!.provisional).toBe(false);
   });
 
@@ -218,7 +262,9 @@ describe('account sync', () => {
     server.online = true;
     await store.ensureAssignments();
     expect(store.today().morning!.provisional).toBe(false);
-    expect(store.today().morning!.articleId).toBe(server.readings.get('2026-06-01:morning')!.articleId);
+    expect(store.today().morning!.articleId).toBe(
+      server.readings.get('2026-06-01:morning')!.articleId,
+    );
   });
 
   it('a stale device cannot undo progress made elsewhere', async () => {
@@ -268,7 +314,10 @@ describe('account sync', () => {
     await a.updatePrefs({ timezone: 'Europe/Berlin', eveningDeliveryTime: '20:30' });
     await a.sync();
     await b.sync();
-    expect(b.state.prefs).toMatchObject({ timezone: 'Europe/Berlin', eveningDeliveryTime: '20:30' });
+    expect(b.state.prefs).toMatchObject({
+      timezone: 'Europe/Berlin',
+      eveningDeliveryTime: '20:30',
+    });
   });
 
   it('signing out returns to a fresh guest without leaking account data', async () => {

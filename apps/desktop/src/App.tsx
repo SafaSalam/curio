@@ -38,7 +38,11 @@ function Header({ route }: { route: Route }) {
   const isDark = theme === 'dark' || (theme === 'system' && systemDark);
   return (
     <header className="border-b border-rule bg-paper/90 backdrop-blur sticky top-0 z-20">
-      <a href="#main" className="c-skip-link" onClick={(e) => (e.preventDefault(), document.getElementById('main')?.focus())}>
+      <a
+        href="#main"
+        className="c-skip-link"
+        onClick={(e) => (e.preventDefault(), document.getElementById('main')?.focus())}
+      >
         Skip to content
       </a>
       <div className="page flex items-center justify-between gap-4 h-14">
@@ -47,18 +51,31 @@ function Header({ route }: { route: Route }) {
         </a>
         <nav aria-label="Primary" className="app-nav flex items-center gap-6 font-sans text-[14px]">
           {NAV.map((n) => (
-            <a key={n.href} href={n.href} aria-current={n.match.includes(route.name) ? 'page' : undefined} className="text-muted no-underline border-b-2 border-transparent py-4 hover:text-ink">
+            <a
+              key={n.href}
+              href={n.href}
+              aria-current={n.match.includes(route.name) ? 'page' : undefined}
+              className="text-muted no-underline border-b-2 border-transparent py-4 hover:text-ink"
+            >
               {n.label}
             </a>
           ))}
         </nav>
         <div className="flex items-center gap-2 font-sans text-[13px]">
           {!online ? (
-            <span className="c-badge" role="status" title="You're offline. Changes are saved on this computer and sync later.">
+            <span
+              className="c-badge"
+              role="status"
+              title="You're offline. Changes are saved on this computer and sync later."
+            >
               <CloudOffIcon width={14} height={14} /> Offline
             </span>
           ) : null}
-          <button className="c-icon-btn" aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => store?.updatePrefs({ theme: isDark ? 'light' : 'dark' })}>
+          <button
+            className="c-icon-btn"
+            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            onClick={() => store?.updatePrefs({ theme: isDark ? 'light' : 'dark' })}
+          >
             {isDark ? <SunIcon /> : <MoonIcon />}
           </button>
         </div>
@@ -89,7 +106,10 @@ export function MainApp() {
   // The tray menu and the popup ask the main window to show a route.
   useEffect(() => {
     let off: (() => void) | undefined;
-    void on<string>(EVENTS.navigate, (to) => typeof to === 'string' && to.startsWith('#/') && navigate(to)).then((u) => (off = u));
+    void on<string>(
+      EVENTS.navigate,
+      (to) => typeof to === 'string' && to.startsWith('#/') && navigate(to),
+    ).then((u) => (off = u));
     return () => off?.();
   }, []);
   return (

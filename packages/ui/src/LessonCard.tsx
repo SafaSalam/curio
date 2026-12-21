@@ -15,7 +15,12 @@ export interface LessonCardProps {
   href: string;
   progress?: number;
   /** Render prop for the link element so each platform can use its router. */
-  renderLink?: (props: { href: string; className: string; children: ReactNode; 'aria-label'?: string }) => ReactNode;
+  renderLink?: (props: {
+    href: string;
+    className: string;
+    children: ReactNode;
+    'aria-label'?: string;
+  }) => ReactNode;
   onOpenEarly?: () => void;
 }
 
@@ -30,7 +35,10 @@ export function LessonCard(p: LessonCardProps) {
       </a>
     ));
   return (
-    <article className={`c-card${sealed ? ' c-card--sealed' : ''}`} aria-label={`${p.slot === 'morning' ? 'Morning' : 'Evening'} lesson`}>
+    <article
+      className={`c-card${sealed ? ' c-card--sealed' : ''}`}
+      aria-label={`${p.slot === 'morning' ? 'Morning' : 'Evening'} lesson`}
+    >
       <div className="c-card__imgwrap">
         <img className="c-card__img" src={p.heroSrc} alt={sealed ? '' : p.article.heroImageAlt} />
         {sealed ? (
@@ -57,7 +65,9 @@ export function LessonCard(p: LessonCardProps) {
         </span>
         <h2 className="c-card__title">{sealed ? 'A surprise is on its way' : p.article.title}</h2>
         <p className="c-card__dek">
-          {sealed ? 'Your evening lesson unlocks at its delivery time. No previews — that’s half the fun.' : p.article.subtitle}
+          {sealed
+            ? 'Your evening lesson unlocks at its delivery time. No previews — that’s half the fun.'
+            : p.article.subtitle}
         </p>
         <div className="c-card__foot">
           <span className="c-meta">
@@ -82,7 +92,12 @@ export function LessonCard(p: LessonCardProps) {
             Link({
               href: p.href,
               className: `c-btn ${p.status === 'completed' ? 'c-btn--secondary' : 'c-btn--primary'}`,
-              children: p.status === 'completed' ? 'Read again' : p.progress && p.progress > 5 ? 'Continue reading' : 'Begin reading',
+              children:
+                p.status === 'completed'
+                  ? 'Read again'
+                  : p.progress && p.progress > 5
+                    ? 'Continue reading'
+                    : 'Begin reading',
               'aria-label': `${p.status === 'completed' ? 'Read again' : 'Begin reading'}: ${p.article.title}`,
             })
           )}
@@ -128,5 +143,11 @@ export function LessonRow({
       <div>{aside}</div>
     </>
   );
-  return renderLink ? renderLink({ href, className: 'c-row', children: inner }) : <a href={href} className="c-row">{inner}</a>;
+  return renderLink ? (
+    renderLink({ href, className: 'c-row', children: inner })
+  ) : (
+    <a href={href} className="c-row">
+      {inner}
+    </a>
+  );
 }

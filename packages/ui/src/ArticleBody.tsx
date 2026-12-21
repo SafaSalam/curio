@@ -28,7 +28,11 @@ export function InlineNodes({ nodes }: { nodes: Inline[] }): ReactNode {
         if (!isSafeUrl(n.href)) return <InlineNodes key={i} nodes={n.children} />;
         const external = /^https?:/.test(n.href);
         return (
-          <a key={i} href={n.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+          <a
+            key={i}
+            href={n.href}
+            {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
             <InlineNodes nodes={n.children} />
           </a>
         );
@@ -37,7 +41,13 @@ export function InlineNodes({ nodes }: { nodes: Inline[] }): ReactNode {
   });
 }
 
-export function ArticleBody({ blocks, resolveImage = (s) => s }: { blocks: Block[]; resolveImage?: (src: string) => string }) {
+export function ArticleBody({
+  blocks,
+  resolveImage = (s) => s,
+}: {
+  blocks: Block[];
+  resolveImage?: (src: string) => string;
+}) {
   return (
     <div className="c-prose">
       {blocks.map((b, i) => {

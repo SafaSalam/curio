@@ -10,7 +10,12 @@ export type Permission = 'granted' | 'denied' | 'undetermined' | 'unsupported';
 if (supported) {
   // Show a lesson that arrives while Curio is open as a banner too.
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
   });
 }
 
@@ -27,7 +32,8 @@ export async function prepareChannel(): Promise<void> {
 export async function permission(): Promise<Permission> {
   if (!supported) return 'unsupported';
   const p = await Notifications.getPermissionsAsync();
-  if (p.granted || p.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL) return 'granted';
+  if (p.granted || p.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL)
+    return 'granted';
   return p.canAskAgain ? 'undetermined' : 'denied';
 }
 
@@ -37,7 +43,9 @@ export async function requestPermission(): Promise<Permission> {
   await prepareChannel();
   const current = await permission();
   if (current === 'granted' || current === 'denied') return current;
-  const p = await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } });
+  const p = await Notifications.requestPermissionsAsync({
+    ios: { allowAlert: true, allowSound: true, allowBadge: false },
+  });
   return p.granted ? 'granted' : p.canAskAgain ? 'undetermined' : 'denied';
 }
 
@@ -50,7 +58,9 @@ export function openSystemSettings(): Promise<void> {
  * right, cancels stale ones (rescheduled, completed, signed out) and adds
  * new ones. Identifiers are delivery keys, so this is idempotent.
  */
-export async function applyPlan(plan: PlannedNotification[]): Promise<{ scheduled: number; cancelled: number }> {
+export async function applyPlan(
+  plan: PlannedNotification[],
+): Promise<{ scheduled: number; cancelled: number }> {
   if (!supported) return { scheduled: 0, cancelled: 0 };
   const wanted = new Map(plan.map((p) => [p.key, p]));
   let cancelled = 0;
@@ -67,8 +77,18 @@ export async function applyPlan(plan: PlannedNotification[]): Promise<{ schedule
   for (const p of wanted.values()) {
     await Notifications.scheduleNotificationAsync({
       identifier: p.key,
-      content: { title: p.title, subtitle: p.subtitle, body: p.body, data: { url: p.url, key: p.key, at: p.at.toISOString() }, sound: false },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: p.at, channelId: CHANNEL },
+      content: {
+        title: p.title,
+        subtitle: p.subtitle,
+        body: p.body,
+        data: { url: p.url, key: p.key, at: p.at.toISOString() },
+        sound: false,
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: p.at,
+        channelId: CHANNEL,
+      },
     });
   }
   return { scheduled: wanted.size, cancelled };

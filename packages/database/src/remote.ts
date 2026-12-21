@@ -38,9 +38,21 @@ export interface RemoteApi {
   setSaved(articleId: string, saved: boolean, at: string): Promise<void>;
   fetchReflections(): Promise<LocalReflection[]>;
   insertReflection(r: LocalReflection): Promise<void>;
-  logDelivery(key: string, outcome: DeliveryOutcome, detail: string | null, deviceId: string | null): Promise<void>;
-  registerDevice(d: { id: string; platform: Platform; pushToken: string | null; label: string | null }): Promise<void>;
-  listDevices(): Promise<{ id: string; platform: Platform; label: string | null; lastSeenAt: string }[]>;
+  logDelivery(
+    key: string,
+    outcome: DeliveryOutcome,
+    detail: string | null,
+    deviceId: string | null,
+  ): Promise<void>;
+  registerDevice(d: {
+    id: string;
+    platform: Platform;
+    pushToken: string | null;
+    label: string | null;
+  }): Promise<void>;
+  listDevices(): Promise<
+    { id: string; platform: Platform; label: string | null; lastSeenAt: string }[]
+  >;
 }
 
 /** Errors that will not succeed on retry (validation, permissions). */

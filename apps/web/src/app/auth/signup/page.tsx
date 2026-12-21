@@ -29,7 +29,10 @@ export default function SignUpPage() {
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
-        data: { timezone: state?.prefs.timezone ?? deviceTimeZone(), display_name: state?.prefs.displayName ?? undefined },
+        data: {
+          timezone: state?.prefs.timezone ?? deviceTimeZone(),
+          display_name: state?.prefs.displayName ?? undefined,
+        },
       },
     });
     setBusy(false);
@@ -39,22 +42,57 @@ export default function SignUpPage() {
 
   if (sent) {
     return (
-      <AuthShell title="Check your inbox" subtitle={`We sent a confirmation link to ${email}. Open it on this device to finish creating your account.`}>
-        <Link href="/" className="c-btn c-btn--secondary no-underline">Keep reading meanwhile</Link>
+      <AuthShell
+        title="Check your inbox"
+        subtitle={`We sent a confirmation link to ${email}. Open it on this device to finish creating your account.`}
+      >
+        <Link href="/" className="c-btn c-btn--secondary no-underline">
+          Keep reading meanwhile
+        </Link>
       </AuthShell>
     );
   }
 
   return (
-    <AuthShell title="Create your account" subtitle="Sync lessons, progress and your library. Anything you've read as a guest comes with you.">
+    <AuthShell
+      title="Create your account"
+      subtitle="Sync lessons, progress and your library. Anything you've read as a guest comes with you."
+    >
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <Field id="email" label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <Field id="password" label="Password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required aria-describedby="pw-help" />
-        <p id="pw-help" className="c-help">At least 8 characters, with a letter and a number.</p>
-        {error ? <p className="c-error-text" role="alert">{error}</p> : null}
-        <button className="c-btn c-btn--primary" disabled={busy}>{busy ? 'Creating…' : 'Create account'}</button>
+        <Field
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <Field
+          id="password"
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          aria-describedby="pw-help"
+        />
+        <p id="pw-help" className="c-help">
+          At least 8 characters, with a letter and a number.
+        </p>
+        {error ? (
+          <p className="c-error-text" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <button className="c-btn c-btn--primary" disabled={busy}>
+          {busy ? 'Creating…' : 'Create account'}
+        </button>
         <GoogleButton />
-        <p className="font-sans text-[14px]">Already have one? <Link href="/auth/signin">Sign in</Link></p>
+        <p className="font-sans text-[14px]">
+          Already have one? <Link href="/auth/signin">Sign in</Link>
+        </p>
       </form>
     </AuthShell>
   );

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ArticleFormatError, countWords, isSafeUrl, parseInline, parseMarkdown, readingMinutes } from '../src/markdown';
+import {
+  ArticleFormatError,
+  countWords,
+  isSafeUrl,
+  parseInline,
+  parseMarkdown,
+  readingMinutes,
+} from '../src/markdown';
 
 describe('parseMarkdown', () => {
   it('parses headings, paragraphs, pull quotes, lists, images and rules', () => {
@@ -22,18 +29,37 @@ describe('parseMarkdown', () => {
 ---
 
 ### Sub`);
-    expect(blocks.map((b) => b.type)).toEqual(['paragraph', 'heading', 'pullquote', 'list', 'list', 'image', 'rule', 'heading']);
+    expect(blocks.map((b) => b.type)).toEqual([
+      'paragraph',
+      'heading',
+      'pullquote',
+      'list',
+      'list',
+      'image',
+      'rule',
+      'heading',
+    ]);
     expect(blocks[1]).toEqual({ type: 'heading', level: 2, text: 'A section', id: 'a-section' });
     expect(blocks[2]).toMatchObject({ type: 'pullquote', attribution: 'Someone' });
     expect(blocks[3]).toMatchObject({ ordered: false });
     expect(blocks[4]).toMatchObject({ ordered: true });
-    expect(blocks[5]).toEqual({ type: 'image', src: '/images/x.svg', alt: 'Alt text', caption: 'A caption' });
+    expect(blocks[5]).toEqual({
+      type: 'image',
+      src: '/images/x.svg',
+      alt: 'Alt text',
+      caption: 'A caption',
+    });
   });
 
   it('never produces HTML: tags are kept as literal text', () => {
     const blocks = parseMarkdown('Hello <script>alert(1)</script> <img src=x onerror=alert(1)>');
     expect(blocks).toEqual([
-      { type: 'paragraph', children: [{ type: 'text', text: 'Hello <script>alert(1)</script> <img src=x onerror=alert(1)>' }] },
+      {
+        type: 'paragraph',
+        children: [
+          { type: 'text', text: 'Hello <script>alert(1)</script> <img src=x onerror=alert(1)>' },
+        ],
+      },
     ]);
   });
 
@@ -59,7 +85,9 @@ describe('parseMarkdown', () => {
   });
 
   it('does not treat intra-word underscores or lone asterisks as emphasis', () => {
-    expect(parseInline('snake_case_name and 5 * 3')).toEqual([{ type: 'text', text: 'snake_case_name and 5 * 3' }]);
+    expect(parseInline('snake_case_name and 5 * 3')).toEqual([
+      { type: 'text', text: 'snake_case_name and 5 * 3' },
+    ]);
   });
 
   it('counts words and estimates reading time', () => {

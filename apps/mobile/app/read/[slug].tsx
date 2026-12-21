@@ -1,9 +1,29 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Share, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  Share,
+  TextInput,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArticleBody } from '../../src/components/ArticleBody';
-import { Button, Empty, Hero, Kicker, Loading, Sans, Serif, useAppTheme } from '../../src/components/ui';
+import {
+  Button,
+  Empty,
+  Hero,
+  Kicker,
+  Loading,
+  Sans,
+  Serif,
+  useAppTheme,
+} from '../../src/components/ui';
 import { index, siteUrl, useCurio, useStoreState } from '../../src/curio';
 import { fonts } from '../../src/theme';
 
@@ -22,7 +42,9 @@ export default function ReaderScreen() {
 
   const assignmentKey = useMemo(() => {
     if (!state || !article) return null;
-    return Object.entries(state.assignments).find(([, a]) => a.articleId === article.id)?.[0] ?? null;
+    return (
+      Object.entries(state.assignments).find(([, a]) => a.articleId === article.id)?.[0] ?? null
+    );
   }, [state, article]);
 
   useEffect(() => {
@@ -39,7 +61,9 @@ export default function ReaderScreen() {
   if (!article) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: t.background, padding: 20 }}>
-        <Empty title="Lesson not found">This lesson isn’t in this version of Curio’s library.</Empty>
+        <Empty title="Lesson not found">
+          This lesson isn’t in this version of Curio’s library.
+        </Empty>
         <Button label="Back to today" onPress={() => router.replace('/')} />
       </SafeAreaView>
     );
@@ -65,22 +89,52 @@ export default function ReaderScreen() {
 
   const share = async () => {
     const url = siteUrl ? `${siteUrl}/read/${article.slug}` : undefined;
-    await Share.share({ title: article.title, message: url ? `${article.title}: ${url}` : `${article.title}: ${article.teaser}`, ...(url ? { url } : {}) }).catch(() => {});
+    await Share.share({
+      title: article.title,
+      message: url ? `${article.title}: ${url}` : `${article.title}: ${article.teaser}`,
+      ...(url ? { url } : {}),
+    }).catch(() => {});
   };
 
   const shown = Math.max(percent, progress?.progress ?? 0);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: t.background }} edges={['top', 'left', 'right', 'bottom']}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, height: 48 }}>
-        <Button small variant="ghost" label="‹ Back" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-        <Sans muted style={{ fontSize: 12 }}>{assignmentKey ? (assignmentKey.endsWith('morning') ? 'Morning reading' : 'Evening reading') : ''}</Sans>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: t.background }}
+      edges={['top', 'left', 'right', 'bottom']}
+    >
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingHorizontal: 12,
+          height: 48,
+        }}
+      >
+        <Button
+          small
+          variant="ghost"
+          label="‹ Back"
+          accessibilityLabel="Back"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        />
+        <Sans muted style={{ fontSize: 12 }}>
+          {assignmentKey
+            ? assignmentKey.endsWith('morning')
+              ? 'Morning reading'
+              : 'Evening reading'
+            : ''}
+        </Sans>
         <View style={{ width: 64 }} />
       </View>
       <View style={{ height: 2, backgroundColor: t.rule }}>
         <View style={{ height: 2, width: `${shown}%`, backgroundColor: t.accent }} />
       </View>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         <ScrollView
           ref={scroller}
           onScroll={onScroll}
@@ -90,31 +144,87 @@ export default function ReaderScreen() {
             // Resume where the reader left off.
             if (resumed.current || !progress?.progress || completed) return;
             resumed.current = true;
-            scroller.current?.scrollTo({ y: (progress.progress / 100) * Math.max(0, h - 600), animated: false });
+            scroller.current?.scrollTo({
+              y: (progress.progress / 100) * Math.max(0, h - 600),
+              animated: false,
+            });
           }}
         >
           <Kicker>
             {index.domainName(article.domain)} · {article.subtopic}
           </Kicker>
-          <Serif accessibilityRole="header" style={{ fontFamily: fonts.serifMedium, fontSize: 34, lineHeight: 39, marginTop: 10, letterSpacing: -0.5 }}>
+          <Serif
+            accessibilityRole="header"
+            style={{
+              fontFamily: fonts.serifMedium,
+              fontSize: 34,
+              lineHeight: 39,
+              marginTop: 10,
+              letterSpacing: -0.5,
+            }}
+          >
             {article.title}
           </Serif>
-          <Serif style={{ fontFamily: fonts.serifItalic, fontSize: 19, lineHeight: 27, color: t.textMuted, marginTop: 10 }}>{article.subtitle}</Serif>
+          <Serif
+            style={{
+              fontFamily: fonts.serifItalic,
+              fontSize: 19,
+              lineHeight: 27,
+              color: t.textMuted,
+              marginTop: 10,
+            }}
+          >
+            {article.subtitle}
+          </Serif>
           <Sans muted style={{ fontSize: 13, marginTop: 12 }}>
-            {article.author} · {new Date(article.publishedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })} · {article.estimatedReadMinutes} min read · {article.wordCount} words
+            {article.author} ·{' '}
+            {new Date(article.publishedAt).toLocaleDateString(undefined, {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })}{' '}
+            · {article.estimatedReadMinutes} min read · {article.wordCount} words
           </Sans>
           <View style={{ marginVertical: 22 }}>
-            <Hero slug={article.slug} domain={article.domain} height={210} label={article.heroImageAlt} />
-            {article.heroImageCredit ? <Sans muted style={{ fontSize: 12, marginTop: 6 }}>{article.heroImageCredit}</Sans> : null}
+            <Hero
+              slug={article.slug}
+              domain={article.domain}
+              height={210}
+              label={article.heroImageAlt}
+            />
+            {article.heroImageCredit ? (
+              <Sans muted style={{ fontSize: 12, marginTop: 6 }}>
+                {article.heroImageCredit}
+              </Sans>
+            ) : null}
           </View>
           <ArticleBody blocks={article.body.blocks} />
 
           {article.reflectionQuestion ? (
-            <View style={{ marginTop: 32, padding: 18, borderRadius: 8, backgroundColor: t.successSoft }}>
+            <View
+              style={{
+                marginTop: 32,
+                padding: 18,
+                borderRadius: 8,
+                backgroundColor: t.successSoft,
+              }}
+            >
               <Kicker color={t.success}>Reflect</Kicker>
-              <Serif style={{ fontFamily: fonts.serifMedium, fontSize: 20, lineHeight: 27, marginTop: 6 }}>{article.reflectionQuestion}</Serif>
+              <Serif
+                style={{
+                  fontFamily: fonts.serifMedium,
+                  fontSize: 20,
+                  lineHeight: 27,
+                  marginTop: 6,
+                }}
+              >
+                {article.reflectionQuestion}
+              </Serif>
               {reflections.map((r) => (
-                <Serif key={r.id} style={{ fontSize: 16, lineHeight: 24, marginTop: 10, color: t.textMuted }}>
+                <Serif
+                  key={r.id}
+                  style={{ fontSize: 16, lineHeight: 24, marginTop: 10, color: t.textMuted }}
+                >
                   “{r.response}”
                 </Serif>
               ))}
@@ -126,7 +236,19 @@ export default function ReaderScreen() {
                 multiline
                 maxLength={2000}
                 accessibilityLabel="Your reflection"
-                style={{ marginTop: 12, minHeight: 80, padding: 12, borderRadius: 6, borderWidth: 1, borderColor: t.rule, backgroundColor: t.surface, color: t.text, fontFamily: fonts.serif, fontSize: 16, textAlignVertical: 'top' }}
+                style={{
+                  marginTop: 12,
+                  minHeight: 80,
+                  padding: 12,
+                  borderRadius: 6,
+                  borderWidth: 1,
+                  borderColor: t.rule,
+                  backgroundColor: t.surface,
+                  color: t.text,
+                  fontFamily: fonts.serif,
+                  fontSize: 16,
+                  textAlignVertical: 'top',
+                }}
               />
               <View style={{ marginTop: 10, alignItems: 'flex-start' }}>
                 <Button
@@ -145,11 +267,27 @@ export default function ReaderScreen() {
           ) : null}
 
           <View style={{ marginTop: 32 }}>
-            <Serif accessibilityRole="header" style={{ fontFamily: fonts.serifMedium, fontSize: 20 }}>Sources</Serif>
+            <Serif
+              accessibilityRole="header"
+              style={{ fontFamily: fonts.serifMedium, fontSize: 20 }}
+            >
+              Sources
+            </Serif>
             {article.sources.map((s, i) => (
-              <Pressable key={i} accessibilityRole="link" accessibilityLabel={`Source: ${s.title}${s.publisher ? `, ${s.publisher}` : ''}`} disabled={!s.url} onPress={() => s.url && /^https:\/\//.test(s.url) && void Linking.openURL(s.url)} style={{ paddingVertical: 8 }}>
+              <Pressable
+                key={i}
+                accessibilityRole="link"
+                accessibilityLabel={`Source: ${s.title}${s.publisher ? `, ${s.publisher}` : ''}`}
+                disabled={!s.url}
+                onPress={() => s.url && /^https:\/\//.test(s.url) && void Linking.openURL(s.url)}
+                style={{ paddingVertical: 8 }}
+              >
                 <Sans style={{ color: t.link, textDecorationLine: 'underline' }}>{s.title}</Sans>
-                {s.publisher ? <Sans muted style={{ fontSize: 13 }}>{s.publisher}</Sans> : null}
+                {s.publisher ? (
+                  <Sans muted style={{ fontSize: 13 }}>
+                    {s.publisher}
+                  </Sans>
+                ) : null}
               </Pressable>
             ))}
           </View>
@@ -157,16 +295,53 @@ export default function ReaderScreen() {
       </KeyboardAvoidingView>
 
       {toast ? (
-        <View accessibilityLiveRegion="polite" style={{ position: 'absolute', bottom: 96, alignSelf: 'center', backgroundColor: t.text, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20 }}>
+        <View
+          accessibilityLiveRegion="polite"
+          style={{
+            position: 'absolute',
+            bottom: 96,
+            alignSelf: 'center',
+            backgroundColor: t.text,
+            paddingHorizontal: 16,
+            paddingVertical: 10,
+            borderRadius: 20,
+          }}
+        >
           <Sans style={{ color: t.background, fontSize: 14 }}>{toast}</Sans>
         </View>
       ) : null}
 
-      <View style={{ position: 'absolute', left: 12, right: 12, bottom: 24, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8, paddingLeft: 16, borderRadius: 12, backgroundColor: t.surface, borderWidth: 1, borderColor: t.rule }}>
+      <View
+        style={{
+          position: 'absolute',
+          left: 12,
+          right: 12,
+          bottom: 24,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 8,
+          padding: 8,
+          paddingLeft: 16,
+          borderRadius: 12,
+          backgroundColor: t.surface,
+          borderWidth: 1,
+          borderColor: t.rule,
+        }}
+      >
         <Sans muted style={{ flex: 1, fontSize: 13 }} accessibilityRole="text">
           {completed ? 'Completed' : `${shown}% read`}
         </Sans>
-        <Button small variant="ghost" label={saved ? '★' : '☆'} accessibilityLabel={saved ? 'Remove from library' : 'Save to library'} onPress={() => void store.setSaved(article.id, !saved).then(() => setToast(saved ? 'Removed from your library' : 'Saved to your library'))} />
+        <Button
+          small
+          variant="ghost"
+          label={saved ? '★' : '☆'}
+          accessibilityLabel={saved ? 'Remove from library' : 'Save to library'}
+          onPress={() =>
+            void store
+              .setSaved(article.id, !saved)
+              .then(() => setToast(saved ? 'Removed from your library' : 'Saved to your library'))
+          }
+        />
         <Button small variant="ghost" label="Share" onPress={share} />
         <Button
           small

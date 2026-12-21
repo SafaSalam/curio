@@ -116,7 +116,8 @@ export function parseMarkdown(src: string): Block[] {
       i++;
       continue;
     }
-    if (/^#\s/.test(trimmed)) throw new ArticleFormatError(`Line ${i + 1}: use the title field, not "# " headings`);
+    if (/^#\s/.test(trimmed))
+      throw new ArticleFormatError(`Line ${i + 1}: use the title field, not "# " headings`);
 
     if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
       blocks.push({ type: 'rule' });
@@ -127,7 +128,8 @@ export function parseMarkdown(src: string): Block[] {
     m = /^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)$/.exec(trimmed);
     if (m) {
       const [, alt, src, caption] = m;
-      if (!isSafeUrl(src!)) throw new ArticleFormatError(`Line ${i + 1}: unsafe image URL "${src}"`);
+      if (!isSafeUrl(src!))
+        throw new ArticleFormatError(`Line ${i + 1}: unsafe image URL "${src}"`);
       if (!alt) throw new ArticleFormatError(`Line ${i + 1}: images need alt text`);
       blocks.push({ type: 'image', src: src!, alt: alt!, caption: caption ?? null });
       i++;
@@ -146,7 +148,11 @@ export function parseMarkdown(src: string): Block[] {
         attribution = last.replace(/^(—|--)\s*/, '').trim();
         quote.pop();
       }
-      blocks.push({ type: 'pullquote', children: parseInline(quote.join(' ').trim()), attribution });
+      blocks.push({
+        type: 'pullquote',
+        children: parseInline(quote.join(' ').trim()),
+        attribution,
+      });
       continue;
     }
 

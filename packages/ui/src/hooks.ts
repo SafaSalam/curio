@@ -13,7 +13,13 @@ export function useReadingTracker(
   { everyMs = 4000, scroller }: { everyMs?: number; scroller?: RefObject<HTMLElement | null> } = {},
 ): number {
   const [percent, setPercent] = useState(0);
-  const last = useRef({ percent: 0, reportedAt: Date.now(), activeMs: 0, lastTick: Date.now(), lastInput: Date.now() });
+  const last = useRef({
+    percent: 0,
+    reportedAt: Date.now(),
+    activeMs: 0,
+    lastTick: Date.now(),
+    lastInput: Date.now(),
+  });
   const report = useRef(onReport);
   report.current = onReport;
 

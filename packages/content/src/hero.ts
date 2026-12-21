@@ -32,7 +32,8 @@ function rng(seed: string) {
 function mix(hexA: string, hexB: string, t: number): string {
   const a = parseInt(hexA.slice(1), 16);
   const b = parseInt(hexB.slice(1), 16);
-  const ch = (shift: number) => Math.round(((a >> shift) & 255) * (1 - t) + ((b >> shift) & 255) * t);
+  const ch = (shift: number) =>
+    Math.round(((a >> shift) & 255) * (1 - t) + ((b >> shift) & 255) * t);
   return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
 }
 
@@ -121,7 +122,10 @@ export function heroSvg(slug: string, domain: string): string {
       break;
     }
     case 'network': {
-      const nodes = Array.from({ length: 14 }, () => [W * (0.08 + r() * 0.84), H * (0.3 + r() * 0.62)] as const);
+      const nodes = Array.from(
+        { length: 14 },
+        () => [W * (0.08 + r() * 0.84), H * (0.3 + r() * 0.62)] as const,
+      );
       for (let i = 0; i < nodes.length; i++) {
         const [x1, y1] = nodes[i]!;
         const j = (i + 1 + Math.floor(r() * 3)) % nodes.length;
@@ -131,7 +135,9 @@ export function heroSvg(slug: string, domain: string): string {
         );
       }
       for (const [x, y] of nodes) {
-        parts.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(5 + r() * 9)}" fill="${r() > 0.6 ? paper : accent}" stroke="${deep}" stroke-width="2"/>`);
+        parts.push(
+          `<circle cx="${f(x)}" cy="${f(y)}" r="${f(5 + r() * 9)}" fill="${r() > 0.6 ? paper : accent}" stroke="${deep}" stroke-width="2"/>`,
+        );
       }
       break;
     }
@@ -144,7 +150,9 @@ export function heroSvg(slug: string, domain: string): string {
         for (let x = 0; x <= W; x += len / 2) {
           d += ` Q${f(x + len / 4)} ${f(y - amp)} ${f(x + len / 2)} ${f(y)}`;
         }
-        parts.push(`<path d="${d}" fill="none" stroke="${i % 2 ? light : accent}" stroke-opacity="${f(0.35 + i * 0.06)}" stroke-width="${f(2 + i * 0.4)}"/>`);
+        parts.push(
+          `<path d="${d}" fill="none" stroke="${i % 2 ? light : accent}" stroke-opacity="${f(0.35 + i * 0.06)}" stroke-width="${f(2 + i * 0.4)}"/>`,
+        );
       }
       break;
     }
@@ -172,7 +180,9 @@ export function heroSvg(slug: string, domain: string): string {
     }
   }
   // paper grain border
-  parts.push(`<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" fill="none" stroke="${paper}" stroke-opacity="0.08"/>`);
+  parts.push(
+    `<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" fill="none" stroke="${paper}" stroke-opacity="0.08"/>`,
+  );
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img">${parts.join('')}</svg>`;
 }

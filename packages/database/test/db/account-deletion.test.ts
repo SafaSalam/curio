@@ -2,7 +2,15 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { asCommitted, connect, createUser, DB_URL } from './helpers';
 
-const USER_TABLES = ['profiles', 'daily_readings', 'reading_progress', 'saved_articles', 'reflections', 'devices', 'delivery_events'] as const;
+const USER_TABLES = [
+  'profiles',
+  'daily_readings',
+  'reading_progress',
+  'saved_articles',
+  'reflections',
+  'devices',
+  'delivery_events',
+] as const;
 
 /** What the delete-account Edge Function relies on: removing the auth user removes all of their data. */
 describe.skipIf(!DB_URL)('database: account deletion', () => {
@@ -16,11 +24,27 @@ describe.skipIf(!DB_URL)('database: account deletion', () => {
     dave = await createUser(c, `dave-${Date.now()}@example.test`);
     for (const id of [carol, dave]) {
       await asCommitted(c, id, async () => {
-        const [first] = (await c.query<{ article_id: string }>('select article_id from public.assign_daily_readings(null, 1)')).rows;
-        await c.query('insert into public.reading_progress (user_id, article_id, progress_percentage) values ($1, $2, 40)', [id, first!.article_id]);
-        await c.query('insert into public.saved_articles (user_id, article_id) values ($1, $2)', [id, first!.article_id]);
-        await c.query('insert into public.reflections (user_id, article_id, response) values ($1, $2, $3)', [id, first!.article_id, 'A thought']);
-        await c.query(`insert into public.devices (id, user_id, platform) values (gen_random_uuid(), $1, 'web')`, [id]);
+        const [first] = (
+          await c.query<{ article_id: string }>(
+            'select article_id from public.assign_daily_readings(null, 1)',
+          )
+        ).rows;
+        await c.query(
+          'insert into public.reading_progress (user_id, article_id, progress_percentage) values ($1, $2, 40)',
+          [id, first!.article_id],
+        );
+        await c.query('insert into public.saved_articles (user_id, article_id) values ($1, $2)', [
+          id,
+          first!.article_id,
+        ]);
+        await c.query(
+          'insert into public.reflections (user_id, article_id, response) values ($1, $2, $3)',
+          [id, first!.article_id, 'A thought'],
+        );
+        await c.query(
+          `insert into public.devices (id, user_id, platform) values (gen_random_uuid(), $1, 'web')`,
+          [id],
+        );
       });
     }
   });
@@ -30,7 +54,14 @@ describe.skipIf(!DB_URL)('database: account deletion', () => {
   });
 
   const count = async (table: string, id: string) =>
-    Number((await c.query(`select count(*) from public.${table} where ${table === 'profiles' ? 'id' : 'user_id'} = $1`, [id])).rows[0].count);
+    Number(
+      (
+        await c.query(
+          `select count(*) from public.${table} where ${table === 'profiles' ? 'id' : 'user_id'} = $1`,
+          [id],
+        )
+      ).rows[0].count,
+    );
 
   it('removes every row belonging to the deleted user and nobody else', async () => {
     expect(await count('reading_progress', carol)).toBe(1);

@@ -47,12 +47,17 @@ export function SiteHeader() {
         <Link href="/" aria-label="Curio home" className="no-underline">
           <Wordmark />
         </Link>
-        <nav aria-label="Primary" className="site-nav hidden sm:flex items-center gap-6 font-sans text-[14px]">
+        <nav
+          aria-label="Primary"
+          className="site-nav hidden sm:flex items-center gap-6 font-sans text-[14px]"
+        >
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              aria-current={(n.href === '/' ? path === '/' : path.startsWith(n.href)) ? 'page' : undefined}
+              aria-current={
+                (n.href === '/' ? path === '/' : path.startsWith(n.href)) ? 'page' : undefined
+              }
               className="text-muted no-underline border-b-2 border-transparent py-5 hover:text-ink"
             >
               {n.label}
@@ -61,11 +66,17 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2 font-sans text-[13px]">
           {!online ? (
-            <span className="c-badge" role="status" title="You're offline. Changes are saved on this device and will sync later.">
+            <span
+              className="c-badge"
+              role="status"
+              title="You're offline. Changes are saved on this device and will sync later."
+            >
               <CloudOffIcon width={14} height={14} /> Offline
             </span>
           ) : state && state.outbox.length > 0 && state.mode === 'account' ? (
-            <span className="c-badge" role="status">Syncing…</span>
+            <span className="c-badge" role="status">
+              Syncing…
+            </span>
           ) : null}
           <button
             className="c-icon-btn"
@@ -76,23 +87,35 @@ export function SiteHeader() {
           </button>
           {supabase ? (
             user ? (
-              <Link href="/settings#account" className="c-btn c-btn--ghost c-btn--small no-underline" aria-label="Account settings">
+              <Link
+                href="/settings#account"
+                className="c-btn c-btn--ghost c-btn--small no-underline"
+                aria-label="Account settings"
+              >
                 {state?.prefs.displayName ?? user.email?.split('@')[0] ?? 'Account'}
               </Link>
             ) : (
-              <Link href="/auth/signin" className="c-btn c-btn--secondary c-btn--small no-underline">
+              <Link
+                href="/auth/signin"
+                className="c-btn c-btn--secondary c-btn--small no-underline"
+              >
                 Sign in
               </Link>
             )
           ) : null}
         </div>
       </div>
-      <nav aria-label="Primary mobile" className="site-nav sm:hidden page flex gap-5 font-sans text-[14px] overflow-x-auto">
+      <nav
+        aria-label="Primary mobile"
+        className="site-nav sm:hidden page flex gap-5 font-sans text-[14px] overflow-x-auto"
+      >
         {NAV.map((n) => (
           <Link
             key={n.href}
             href={n.href}
-            aria-current={(n.href === '/' ? path === '/' : path.startsWith(n.href)) ? 'page' : undefined}
+            aria-current={
+              (n.href === '/' ? path === '/' : path.startsWith(n.href)) ? 'page' : undefined
+            }
             className="text-muted no-underline border-b-2 border-transparent py-2"
           >
             {n.label}

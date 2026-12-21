@@ -16,12 +16,14 @@ export function contrast(a: string, b: string): number {
 
 describe.each(['light', 'dark'] as ThemeName[])('%s theme contrast (WCAG AA)', (name) => {
   const t = themes[name];
-  it('body text on background ≥ 7:1', () => expect(contrast(t.text, t.background)).toBeGreaterThanOrEqual(7));
+  it('body text on background ≥ 7:1', () =>
+    expect(contrast(t.text, t.background)).toBeGreaterThanOrEqual(7));
   it('muted text on background ≥ 4.5:1', () =>
     expect(contrast(t.textMuted, t.background)).toBeGreaterThanOrEqual(4.5));
   it('subtle text on surface ≥ 4.5:1', () =>
     expect(contrast(t.textSubtle, t.surface)).toBeGreaterThanOrEqual(4.5));
   it('button text on accent ≥ 4.5:1', () =>
     expect(contrast(t.accentText, t.accent)).toBeGreaterThanOrEqual(4.5));
-  it('links on background ≥ 4.5:1', () => expect(contrast(t.link, t.background)).toBeGreaterThanOrEqual(4.5));
+  it('links on background ≥ 4.5:1', () =>
+    expect(contrast(t.link, t.background)).toBeGreaterThanOrEqual(4.5));
 });

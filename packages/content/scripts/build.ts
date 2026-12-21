@@ -43,25 +43,47 @@ function loadTopics() {
   const topics: Topic[] = [];
   const bySlug = new Map<string, Topic>();
   for (const d of raw.domains) {
-    const t: Topic = { id: uuidv5(`topic:${d.slug}`), name: d.name, slug: d.slug, parentTopicId: null, description: d.description ?? '', visualTheme: d.theme ?? null };
+    const t: Topic = {
+      id: uuidv5(`topic:${d.slug}`),
+      name: d.name,
+      slug: d.slug,
+      parentTopicId: null,
+      description: d.description ?? '',
+      visualTheme: d.theme ?? null,
+    };
     topics.push(t);
     bySlug.set(d.slug, t);
   }
   for (const c of raw.concepts) {
     const parent = bySlug.get(c.parent);
-    if (!parent) throw new Error(`topics.yaml: concept "${c.slug}" has unknown parent "${c.parent}"`);
+    if (!parent)
+      throw new Error(`topics.yaml: concept "${c.slug}" has unknown parent "${c.parent}"`);
     if (bySlug.has(c.slug)) throw new Error(`topics.yaml: duplicate topic slug "${c.slug}"`);
-    const t: Topic = { id: uuidv5(`topic:${c.slug}`), name: c.name, slug: c.slug, parentTopicId: parent.id, description: c.description ?? '', visualTheme: null };
+    const t: Topic = {
+      id: uuidv5(`topic:${c.slug}`),
+      name: c.name,
+      slug: c.slug,
+      parentTopicId: parent.id,
+      description: c.description ?? '',
+      visualTheme: null,
+    };
     topics.push(t);
     bySlug.set(c.slug, t);
   }
   const relations: TopicRelation[] = raw.relations.map(([from, to, label]) => {
     const a = bySlug.get(from);
     const b = bySlug.get(to);
-    if (!a || !b) throw new Error(`topics.yaml: relation ${from} → ${to} references an unknown topic`);
+    if (!a || !b)
+      throw new Error(`topics.yaml: relation ${from} → ${to} references an unknown topic`);
     return { fromTopicId: a.id, toTopicId: b.id, label: label ?? null };
   });
-  return { topics, relations, bySlug, domains: new Set(raw.domains.map((d) => d.slug)), concepts: new Set(raw.concepts.map((c) => c.slug)) };
+  return {
+    topics,
+    relations,
+    bySlug,
+    domains: new Set(raw.domains.map((d) => d.slug)),
+    concepts: new Set(raw.concepts.map((c) => c.slug)),
+  };
 }
 
 function splitFrontmatter(src: string, file: string): { meta: unknown; body: string } {
@@ -70,7 +92,9 @@ function splitFrontmatter(src: string, file: string): { meta: unknown; body: str
   try {
     return { meta: parseYaml(m[1]!), body: m[2]! };
   } catch (e) {
-    throw new ArticleFormatError(`${file}: invalid YAML frontmatter — ${e instanceof Error ? e.message.split('\n')[0] : e}`);
+    throw new ArticleFormatError(
+      `${file}: invalid YAML frontmatter — ${e instanceof Error ? e.message.split('\n')[0] : e}`,
+    );
   }
 }
 
@@ -91,16 +115,23 @@ export function buildCatalog(): Catalog {
     const file = relative(root, path);
     const slug = path.split('/').pop()!.replace(/\.md$/, '');
     try {
-      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new ArticleFormatError(`${file}: file name must be a kebab-case slug`);
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))
+        throw new ArticleFormatError(`${file}: file name must be a kebab-case slug`);
       if (slugs.has(slug)) throw new ArticleFormatError(`${file}: duplicate slug "${slug}"`);
       slugs.add(slug);
       const { meta, body } = splitFrontmatter(readFileSync(path, 'utf8'), file);
       const fm = validateFrontmatter(meta, { file, domains, concepts });
       const folder = path.split('/').slice(-2, -1)[0];
-      if (folder !== fm.domain) throw new ArticleFormatError(`${file}: domain "${fm.domain}" does not match folder "${folder}"`);
+      if (folder !== fm.domain)
+        throw new ArticleFormatError(
+          `${file}: domain "${fm.domain}" does not match folder "${folder}"`,
+        );
       const blocks = parseMarkdown(body);
       const words = countWords(blocks);
-      if (words < 300 || words > 1200) throw new ArticleFormatError(`${file}: ${words} words — lessons must take ~2–5 minutes (300–1200 words)`);
+      if (words < 300 || words > 1200)
+        throw new ArticleFormatError(
+          `${file}: ${words} words — lessons must take ~2–5 minutes (300–1200 words)`,
+        );
       const domainTopic = bySlug.get(fm.domain)!;
       const published = `${fm.published}T06:00:00.000Z`;
       articles.push({
@@ -144,7 +175,9 @@ export function seedSql(c: Catalog): string {
     '-- Idempotent: safe to re-run; updates existing rows in place.',
     'begin;',
   ];
-  const ordered = [...c.topics].sort((a, b) => Number(a.parentTopicId !== null) - Number(b.parentTopicId !== null));
+  const ordered = [...c.topics].sort(
+    (a, b) => Number(a.parentTopicId !== null) - Number(b.parentTopicId !== null),
+  );
   for (const t of ordered) {
     lines.push(
       `insert into public.topics (id, name, slug, parent_topic_id, description, visual_theme) values (${q(t.id)}, ${q(t.name)}, ${q(t.slug)}, ${q(t.parentTopicId)}, ${q(t.description)}, ${q(t.visualTheme)}) on conflict (id) do update set name = excluded.name, slug = excluded.slug, parent_topic_id = excluded.parent_topic_id, description = excluded.description, visual_theme = excluded.visual_theme;`,
@@ -152,7 +185,9 @@ export function seedSql(c: Catalog): string {
   }
   lines.push('delete from public.topic_relations;');
   for (const r of c.relations) {
-    lines.push(`insert into public.topic_relations (from_topic_id, to_topic_id, label) values (${q(r.fromTopicId)}, ${q(r.toTopicId)}, ${q(r.label)});`);
+    lines.push(
+      `insert into public.topic_relations (from_topic_id, to_topic_id, label) values (${q(r.fromTopicId)}, ${q(r.toTopicId)}, ${q(r.label)});`,
+    );
   }
   for (const a of c.articles) {
     lines.push(
@@ -165,11 +200,13 @@ export function seedSql(c: Catalog): string {
       ),
     );
     lines.push(`delete from public.article_concepts where article_id = ${q(a.id)};`);
-    a.conceptPath.slice(1).forEach((slug, i) =>
-      lines.push(
-        `insert into public.article_concepts (article_id, topic_id, position) values (${q(a.id)}, ${q(uuidv5(`topic:${slug}`))}, ${i});`,
-      ),
-    );
+    a.conceptPath
+      .slice(1)
+      .forEach((slug, i) =>
+        lines.push(
+          `insert into public.article_concepts (article_id, topic_id, position) values (${q(a.id)}, ${q(uuidv5(`topic:${slug}`))}, ${i});`,
+        ),
+      );
   }
   lines.push('commit;', '');
   return lines.join('\n');
@@ -181,10 +218,13 @@ if (isMain) {
     const catalog = buildCatalog();
     mkdirSync(join(outDir, 'heroes'), { recursive: true });
     writeFileSync(join(outDir, 'catalog.json'), JSON.stringify(catalog));
-    for (const a of catalog.articles) writeFileSync(join(outDir, 'heroes', `${a.slug}.svg`), heroSvg(a.slug, a.domain));
+    for (const a of catalog.articles)
+      writeFileSync(join(outDir, 'heroes', `${a.slug}.svg`), heroSvg(a.slug, a.domain));
     const byDomain = new Map<string, number>();
     for (const a of catalog.articles) byDomain.set(a.domain, (byDomain.get(a.domain) ?? 0) + 1);
-    console.info(`✓ ${catalog.articles.length} articles, ${catalog.topics.length} topics, ${catalog.relations.length} relations`);
+    console.info(
+      `✓ ${catalog.articles.length} articles, ${catalog.topics.length} topics, ${catalog.relations.length} relations`,
+    );
     console.info(`  ${[...byDomain].map(([d, n]) => `${d}:${n}`).join('  ')}`);
     if (process.argv.includes('--seed')) {
       const seedPath = join(root, 'supabase/seed/seed.sql');

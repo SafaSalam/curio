@@ -16,7 +16,9 @@ export default function ResetPage() {
     if (!supabase) return;
     if (!isEmail(email)) return setError('Enter a valid email address.');
     setState('busy');
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/auth/update-password` });
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/auth/update-password`,
+    });
     // Same message either way so the form doesn't reveal which emails have accounts.
     if (error && !/rate limit/i.test(error.message)) console.warn(error.message);
     setState('sent');
@@ -25,12 +27,28 @@ export default function ResetPage() {
   return (
     <AuthShell title="Reset your password" subtitle="We'll email you a link to choose a new one.">
       {state === 'sent' ? (
-        <p className="c-alert c-alert--success" role="status">If an account exists for {email}, a reset link is on its way.</p>
+        <p className="c-alert c-alert--success" role="status">
+          If an account exists for {email}, a reset link is on its way.
+        </p>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-          <Field id="email" label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          {error ? <p className="c-error-text" role="alert">{error}</p> : null}
-          <button className="c-btn c-btn--primary" disabled={state === 'busy'}>Send reset link</button>
+          <Field
+            id="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          {error ? (
+            <p className="c-error-text" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <button className="c-btn c-btn--primary" disabled={state === 'busy'}>
+            Send reset link
+          </button>
         </form>
       )}
     </AuthShell>

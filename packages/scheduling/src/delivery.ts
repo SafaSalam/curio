@@ -1,6 +1,12 @@
 import type { DeliveryPreferences, IsoTimestamp, LocalDate, Slot } from '@curio/types';
 import { SLOTS } from '@curio/types';
-import { addDays, isValidLocalTime, isValidTimeZone, localDateOf, zonedTimeToUtc } from './timezone';
+import {
+  addDays,
+  isValidLocalTime,
+  isValidTimeZone,
+  localDateOf,
+  zonedTimeToUtc,
+} from './timezone';
 
 export interface DeliverySlot {
   /** Stable identity of a delivery: `YYYY-MM-DD:morning`. */
@@ -24,7 +30,8 @@ export class InvalidPreferencesError extends Error {}
 
 /** Validate delivery preferences; morning must come before evening on the same day. */
 export function validatePreferences(p: DeliveryPreferences): void {
-  if (!isValidTimeZone(p.timezone)) throw new InvalidPreferencesError(`Unknown timezone "${p.timezone}"`);
+  if (!isValidTimeZone(p.timezone))
+    throw new InvalidPreferencesError(`Unknown timezone "${p.timezone}"`);
   if (!isValidLocalTime(p.morningDeliveryTime))
     throw new InvalidPreferencesError(`Invalid morning time "${p.morningDeliveryTime}"`);
   if (!isValidLocalTime(p.eveningDeliveryTime))
@@ -47,7 +54,11 @@ export function slotsForDate(localDate: LocalDate, prefs: DeliveryPreferences): 
 }
 
 /** Upcoming deliveries strictly after `now`, for `days` local days starting today. */
-export function upcomingDeliveries(now: Date, prefs: DeliveryPreferences, days = 7): DeliverySlot[] {
+export function upcomingDeliveries(
+  now: Date,
+  prefs: DeliveryPreferences,
+  days = 7,
+): DeliverySlot[] {
   const today = localDateOf(now, prefs.timezone);
   const out: DeliverySlot[] = [];
   for (let i = 0; i <= days; i++) {

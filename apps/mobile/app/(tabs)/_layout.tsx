@@ -5,7 +5,15 @@ import { fonts } from '../../src/theme';
 
 const glyph = (g: string) =>
   function TabIcon({ color }: { color: ColorValue }) {
-    return <Text style={{ color, fontSize: 18 }} accessibilityElementsHidden importantForAccessibility="no">{g}</Text>;
+    return (
+      <Text
+        style={{ color, fontSize: 18 }}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      >
+        {g}
+      </Text>
+    );
   };
 
 export default function TabsLayout() {
