@@ -181,6 +181,7 @@ export function Settings() {
                 </ul>
               )}
             </div>
+            <DeleteAccount onDeleted={() => setStatus({ kind: 'ok', text: 'Your account and its data were deleted. You are reading as a guest on this device.' })} />
           </>
         )}
       </section>
@@ -198,6 +199,58 @@ export function Settings() {
           />
         </div>
       </section>
+    </div>
+  );
+}
+
+const CONFIRM = 'DELETE MY ACCOUNT';
+
+/** Permanently deletes the account through a server-side function (the client never holds admin keys). */
+function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
+  const { supabase } = useCurio();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!supabase) return null;
+
+  const remove = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const { error: err } = await supabase.functions.invoke('delete-account', { body: { confirm: CONFIRM } });
+      if (err) throw err;
+      await supabase.auth.signOut();
+      onDeleted();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not delete the account. Nothing was removed.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="settings-row" style={{ alignItems: 'flex-start' }}>
+      <div>
+        <div className="settings-row__label">Delete account</div>
+        <div className="settings-row__help">Permanently removes your account, reading history, saved lessons and reflections from Curio&rsquo;s servers.</div>
+        {open ? (
+          <div className="mt-3 max-w-[360px]">
+            <label className="c-label" htmlFor="delete-confirm">Type {CONFIRM} to confirm</label>
+            <input id="delete-confirm" className="c-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+            {error ? <p className="c-error-text mt-2" role="alert">{error}</p> : null}
+            <div className="flex gap-2 mt-3">
+              <button className="c-btn c-btn--primary c-btn--small" disabled={typed !== CONFIRM || busy} onClick={remove}>
+                {busy ? 'Deleting…' : 'Delete permanently'}
+              </button>
+              <button className="c-btn c-btn--ghost c-btn--small" onClick={() => (setOpen(false), setTyped(''))}>Cancel</button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+      {!open ? (
+        <button className="c-btn c-btn--ghost c-btn--small" onClick={() => setOpen(true)}>Delete account…</button>
+      ) : null}
     </div>
   );
 }
