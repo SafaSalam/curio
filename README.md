@@ -65,7 +65,7 @@ repository's **Actions** tab, choose **Desktop installers** → **Run workflow**
 to a GitHub release instead.
 
 The installer is not code-signed, so Windows SmartScreen shows "Windows protected your PC" the
-first time: choose **More info → Run anyway**. Windows 10 and 11 already include WebView2, which
+first time: choose **More info → Run anyway**. Windows 11 and up-to-date Windows 10 include WebView2, which
 Curio needs. If it is missing, the installer downloads it.
 
 The desktop front end can also be opened in a browser with `pnpm --filter @curio/desktop dev`
