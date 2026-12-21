@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@source '../../../../packages/ui/src';
 @import '@fontsource-variable/newsreader';
 @import '@fontsource-variable/newsreader/wght-italic.css';
 @import '@fontsource-variable/inter';
