@@ -302,6 +302,33 @@ mod tests {
     use super::*;
 
     #[test]
+    fn popup_sits_inside_the_bottom_right_of_the_work_area() {
+        // 1440x900 screen, 420x600 window (560 content + title bar), 24px margin.
+        assert_eq!(
+            bottom_right((0, 0), (1440, 900), (420, 600), 24),
+            (996, 276)
+        );
+        // A Windows-style taskbar shrinks the work area: stay above it.
+        let (x, y) = bottom_right((0, 0), (1920, 1040), (420, 600), 24);
+        assert_eq!((x, y), (1476, 416));
+        assert!(y + 600 <= 1040);
+        // Second monitor to the right, at a non-zero origin.
+        assert_eq!(
+            bottom_right((1920, 0), (1280, 1024), (420, 600), 24),
+            (2756, 400)
+        );
+    }
+
+    #[test]
+    fn popup_never_leaves_a_small_work_area() {
+        assert_eq!(bottom_right((0, 0), (400, 500), (420, 600), 24), (0, 0));
+        assert_eq!(
+            bottom_right((100, 50), (300, 300), (420, 600), 24),
+            (100, 50)
+        );
+    }
+
+    #[test]
     fn delivery_keys() {
         assert!(is_valid_delivery_key("2026-03-10:morning"));
         assert!(is_valid_delivery_key("2026-12-31:evening"));
