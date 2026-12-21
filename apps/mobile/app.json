@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Curio",
+    "slug": "curio",
+    "scheme": "curio",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#FBF5EC",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.curio.reader"
+    },
+    "android": {
+      "package": "app.curio.reader",
+      "adaptiveIcon": {
+        "backgroundColor": "#6B2226",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-font",
+      "expo-status-bar",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#FBF5EC", "dark": { "backgroundColor": "#12100D" } }],
+      ["expo-notifications", { "color": "#6B2226" }]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
