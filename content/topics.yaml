@@ -1,0 +1,201 @@
+# Curio topic graph.
+#  domains   — top-level subjects (articles.topic_id points at one of these)
+#  concepts  — finer topics; `parent` is the concept's home domain
+#  relations — curated, explicit "leads to" links between concepts.
+#              The knowledge constellation only draws edges listed here
+#              (plus concept → home-domain links). Never invent links.
+domains:
+  - { slug: history, name: History, theme: amber, description: How people lived, ruled, built and remembered. }
+  - { slug: current-affairs, name: Current Affairs, theme: oxblood, description: The structures behind today's headlines. }
+  - { slug: political-science, name: Political Science, theme: violet, description: Power, institutions and collective choice. }
+  - { slug: philosophy, name: Philosophy, theme: sage, description: Old questions about knowledge, ethics and being. }
+  - { slug: religion, name: Religion & Theology, theme: ochre, description: Faith, practice and sacred texts across traditions. }
+  - { slug: computer-science, name: Computer Science, theme: blue, description: Algorithms, machines and the limits of computation. }
+  - { slug: artificial-intelligence, name: Artificial Intelligence, theme: teal, description: Machines that learn — and the people who build them. }
+  - { slug: physics-mathematics, name: Physics & Mathematics, theme: indigo, description: The patterns underneath the physical world. }
+  - { slug: psychology-sociology, name: Psychology & Sociology, theme: rose, description: Minds, behaviour and societies. }
+  - { slug: linguistics, name: Languages & Linguistics, theme: olive, description: How language works, changes and shapes thought. }
+  - { slug: art-culture, name: Art & Culture, theme: crimson, description: Making, seeing and listening. }
+  - { slug: geography-anthropology, name: Geography & Anthropology, theme: moss, description: Places, peoples and the human story. }
+  - { slug: curiosities, name: Curiosities, theme: mauve, description: Niche, surprising corners of knowledge. }
+
+concepts:
+  # history
+  - { slug: ancient-alexandria, name: Ancient Alexandria, parent: history }
+  - { slug: libraries-and-archives, name: Libraries & Archives, parent: history }
+  - { slug: ancient-greece, name: Ancient Greece, parent: history }
+  - { slug: mali-empire, name: The Mali Empire, parent: history }
+  - { slug: trade-routes, name: Trade Routes, parent: history }
+  - { slug: public-health, name: Public Health, parent: history }
+  - { slug: urban-infrastructure, name: Urban Infrastructure, parent: history }
+  - { slug: volcanoes-and-climate, name: Volcanoes & Climate, parent: history }
+  - { slug: romantic-literature, name: Romantic Literature, parent: history }
+  - { slug: ancient-india, name: Ancient India, parent: history }
+  # current affairs
+  - { slug: submarine-cables, name: Submarine Cables, parent: current-affairs }
+  - { slug: global-networks, name: Global Networks, parent: current-affairs }
+  - { slug: monetary-policy, name: Monetary Policy, parent: current-affairs }
+  - { slug: inflation, name: Inflation, parent: current-affairs }
+  - { slug: semiconductors, name: Semiconductors, parent: current-affairs }
+  - { slug: supply-chains, name: Supply Chains, parent: current-affairs }
+  - { slug: demography, name: Demography, parent: current-affairs }
+  - { slug: population-ageing, name: Population Ageing, parent: current-affairs }
+  # political science
+  - { slug: democracy, name: Democracy, parent: political-science }
+  - { slug: electoral-systems, name: Electoral Systems, parent: political-science }
+  - { slug: social-choice, name: Social Choice, parent: political-science }
+  - { slug: constitutional-design, name: Constitutional Design, parent: political-science }
+  - { slug: enlightenment, name: The Enlightenment, parent: political-science }
+  # philosophy
+  - { slug: personal-identity, name: Personal Identity, parent: philosophy }
+  - { slug: metaphysics, name: Metaphysics, parent: philosophy }
+  - { slug: moral-philosophy, name: Moral Philosophy, parent: philosophy }
+  - { slug: thought-experiments, name: Thought Experiments, parent: philosophy }
+  - { slug: stoicism, name: Stoicism, parent: philosophy }
+  - { slug: daoism, name: Daoism, parent: philosophy }
+  - { slug: skepticism, name: Skepticism, parent: philosophy }
+  - { slug: political-philosophy, name: Political Philosophy, parent: philosophy }
+  - { slug: justice, name: Justice, parent: philosophy }
+  - { slug: philosophy-of-mind, name: Philosophy of Mind, parent: philosophy }
+  # religion
+  - { slug: sacred-calendars, name: Sacred Calendars, parent: religion }
+  - { slug: judaism, name: Judaism, parent: religion }
+  - { slug: manuscripts, name: Manuscripts, parent: religion }
+  - { slug: buddhism, name: Buddhism, parent: religion }
+  - { slug: sikhism, name: Sikhism, parent: religion }
+  - { slug: religious-practice, name: Religious Practice, parent: religion }
+  # computer science
+  - { slug: algorithms, name: Algorithms, parent: computer-science }
+  - { slug: graph-theory, name: Graph Theory, parent: computer-science }
+  - { slug: cryptography, name: Cryptography, parent: computer-science }
+  - { slug: internet-security, name: Internet Security, parent: computer-science }
+  - { slug: computability, name: Computability, parent: computer-science }
+  - { slug: mathematical-logic, name: Mathematical Logic, parent: computer-science }
+  - { slug: history-of-computing, name: History of Computing, parent: computer-science }
+  - { slug: software-engineering, name: Software Engineering, parent: computer-science }
+  # AI
+  - { slug: neural-networks, name: Neural Networks, parent: artificial-intelligence }
+  - { slug: history-of-ai, name: History of AI, parent: artificial-intelligence }
+  - { slug: transformers, name: Transformers, parent: artificial-intelligence }
+  - { slug: turing-test, name: The Turing Test, parent: artificial-intelligence }
+  - { slug: chatbots, name: Chatbots, parent: artificial-intelligence }
+  - { slug: human-computer-interaction, name: Human–Computer Interaction, parent: artificial-intelligence }
+  # physics & maths
+  - { slug: geometry, name: Geometry, parent: physics-mathematics }
+  - { slug: probability, name: Probability, parent: physics-mathematics }
+  - { slug: light-and-optics, name: Light & Optics, parent: physics-mathematics }
+  - { slug: atmosphere, name: The Atmosphere, parent: physics-mathematics }
+  - { slug: symmetry, name: Symmetry, parent: physics-mathematics }
+  - { slug: conservation-laws, name: Conservation Laws, parent: physics-mathematics }
+  - { slug: number-systems, name: Number Systems, parent: physics-mathematics }
+  # psychology & sociology
+  - { slug: social-networks, name: Social Networks, parent: psychology-sociology }
+  - { slug: evolutionary-psychology, name: Evolutionary Psychology, parent: psychology-sociology }
+  - { slug: economic-sociology, name: Economic Sociology, parent: psychology-sociology }
+  - { slug: social-psychology, name: Social Psychology, parent: psychology-sociology }
+  - { slug: media-and-myth, name: Media & Myth, parent: psychology-sociology }
+  - { slug: scientific-method, name: Scientific Method, parent: psychology-sociology }
+  - { slug: cognitive-biases, name: Cognitive Biases, parent: psychology-sociology }
+  # linguistics
+  - { slug: linguistic-relativity, name: Linguistic Relativity, parent: linguistics }
+  - { slug: indigenous-languages, name: Indigenous Languages, parent: linguistics }
+  - { slug: historical-linguistics, name: Historical Linguistics, parent: linguistics }
+  - { slug: indo-european, name: Indo-European, parent: linguistics }
+  - { slug: writing-systems, name: Writing Systems, parent: linguistics }
+  - { slug: korea, name: Korea, parent: linguistics }
+  - { slug: whistled-languages, name: Whistled Languages, parent: linguistics }
+  - { slug: cultural-heritage, name: Cultural Heritage, parent: linguistics }
+  # art & culture
+  - { slug: renaissance-art, name: Renaissance Art, parent: art-culture }
+  - { slug: museums, name: Museums, parent: art-culture }
+  - { slug: pigments, name: Pigments, parent: art-culture }
+  - { slug: avant-garde-music, name: Avant-garde Music, parent: art-culture }
+  - { slug: listening, name: Listening, parent: art-culture }
+  - { slug: japanese-aesthetics, name: Japanese Aesthetics, parent: art-culture }
+  - { slug: craft, name: Craft, parent: art-culture }
+  # geography & anthropology
+  - { slug: oceans, name: Oceans, parent: geography-anthropology }
+  - { slug: space-exploration, name: Space Exploration, parent: geography-anthropology }
+  - { slug: wayfinding, name: Wayfinding, parent: geography-anthropology }
+  - { slug: pacific-cultures, name: Pacific Cultures, parent: geography-anthropology }
+  - { slug: borders, name: Borders, parent: geography-anthropology }
+  - { slug: colonial-history, name: Colonial History, parent: geography-anthropology }
+  - { slug: neolithic, name: The Neolithic, parent: geography-anthropology }
+  - { slug: origins-of-civilisation, name: Origins of Civilisation, parent: geography-anthropology }
+  # curiosities
+  - { slug: extremophiles, name: Extremophiles, parent: curiosities }
+  - { slug: astrobiology, name: Astrobiology, parent: curiosities }
+  - { slug: crop-diseases, name: Crop Diseases, parent: curiosities }
+  - { slug: agriculture, name: Agriculture, parent: curiosities }
+  - { slug: calendars, name: Calendars, parent: curiosities }
+
+relations:
+  - [ancient-greece, democracy, birthplace of]
+  - [democracy, political-philosophy, theorised by]
+  - [democracy, electoral-systems, practised through]
+  - [electoral-systems, social-choice, formalised as]
+  - [enlightenment, constitutional-design, inspired]
+  - [constitutional-design, democracy, safeguards]
+  - [political-philosophy, justice, asks about]
+  - [ancient-alexandria, libraries-and-archives, home of]
+  - [ancient-alexandria, geometry, measured the Earth]
+  - [libraries-and-archives, manuscripts, preserve]
+  - [manuscripts, judaism, preserve texts of]
+  - [ancient-india, number-systems, gave zero to]
+  - [ancient-india, buddhism, spread]
+  - [number-systems, algorithms, named after al-Khwarizmi]
+  - [mathematical-logic, computability, led to]
+  - [computability, turing-test, both by Turing]
+  - [turing-test, philosophy-of-mind, raises]
+  - [philosophy-of-mind, personal-identity, connects to]
+  - [history-of-ai, neural-networks, began with]
+  - [neural-networks, transformers, evolved into]
+  - [chatbots, turing-test, tested by]
+  - [human-computer-interaction, chatbots, studies]
+  - [graph-theory, algorithms, underpins]
+  - [software-engineering, history-of-computing, grew from]
+  - [cryptography, internet-security, enables]
+  - [submarine-cables, global-networks, carry]
+  - [global-networks, internet-security, depend on]
+  - [semiconductors, supply-chains, depend on]
+  - [supply-chains, trade-routes, modern form of]
+  - [trade-routes, mali-empire, enriched]
+  - [pigments, trade-routes, travelled along]
+  - [volcanoes-and-climate, atmosphere, act through]
+  - [volcanoes-and-climate, romantic-literature, inspired]
+  - [atmosphere, light-and-optics, colours]
+  - [calendars, sacred-calendars, shaped by]
+  - [sacred-calendars, judaism, sabbath from]
+  - [probability, cognitive-biases, misjudged by]
+  - [cognitive-biases, social-psychology, studied in]
+  - [scientific-method, social-psychology, tested]
+  - [media-and-myth, social-psychology, inspired research in]
+  - [evolutionary-psychology, social-networks, explains limits of]
+  - [social-networks, economic-sociology, shape]
+  - [moral-philosophy, thought-experiments, tested by]
+  - [stoicism, moral-philosophy, a school of]
+  - [daoism, skepticism, playful form of]
+  - [metaphysics, personal-identity, includes]
+  - [historical-linguistics, indo-european, reconstructs]
+  - [writing-systems, korea, Hangul in]
+  - [linguistic-relativity, indigenous-languages, evidence from]
+  - [whistled-languages, cultural-heritage, protected as]
+  - [cultural-heritage, craft, includes]
+  - [renaissance-art, museums, displayed in]
+  - [japanese-aesthetics, craft, expressed in]
+  - [avant-garde-music, listening, redefined]
+  - [avant-garde-music, buddhism, influenced by Zen]
+  - [geometry, symmetry, studies]
+  - [symmetry, conservation-laws, implies]
+  - [neolithic, origins-of-civilisation, saw]
+  - [agriculture, origins-of-civilisation, enabled]
+  - [crop-diseases, agriculture, threaten]
+  - [wayfinding, pacific-cultures, practised by]
+  - [oceans, wayfinding, read by]
+  - [oceans, space-exploration, spacecraft cemetery]
+  - [extremophiles, astrobiology, inform]
+  - [astrobiology, space-exploration, motivates]
+  - [borders, colonial-history, drawn in]
+  - [public-health, urban-infrastructure, drove]
+  - [monetary-policy, inflation, targets]
+  - [demography, population-ageing, predicts]
