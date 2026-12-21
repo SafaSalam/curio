@@ -17,6 +17,7 @@
   "dependencies": {
     "@curio/content": "workspace:*",
     "@curio/design-tokens": "workspace:*",
+    "@curio/scheduling": "workspace:*",
     "@curio/types": "workspace:*",
     "@curio/utils": "workspace:*"
   },

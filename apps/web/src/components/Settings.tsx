@@ -4,9 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { SupabaseRemote } from '@curio/database';
 import type { Platform } from '@curio/types';
-import { LoadingState, Switch } from '@curio/ui';
+import { LoadingState, ScheduleFields, Switch } from '@curio/ui';
 import { useCurio, useStoreState } from '@/lib/curio';
-import { ScheduleFields } from './ScheduleFields';
 
 type DeviceRow = { id: string; platform: Platform; label: string | null; lastSeenAt: string };
 

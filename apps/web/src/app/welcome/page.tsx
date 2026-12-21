@@ -4,8 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { deviceTimeZone } from '@curio/scheduling';
 import { DEFAULT_EVENING_TIME, DEFAULT_MORNING_TIME } from '@curio/types';
-import { LoadingState, Switch } from '@curio/ui';
-import { ScheduleFields } from '@/components/ScheduleFields';
+import { LoadingState, ScheduleFields, Switch } from '@curio/ui';
 import { useCurio, useStoreState } from '@/lib/curio';
 
 export default function WelcomePage() {
