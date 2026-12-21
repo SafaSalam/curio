@@ -105,26 +105,56 @@ fn open_popup(app: AppHandle, key: String) -> Result<bool, String> {
         .map_err(|e| e.to_string())?;
     place_bottom_right(&window);
     window.show().map_err(|e| e.to_string())?;
+    // Correct the estimate now that the window manager has added the frame.
+    place_bottom_right(&window);
     let _ = window.set_focus();
     Ok(true)
 }
 
-/// Puts the popup in the bottom-right corner of the current screen's work area.
+/// Top-left position that puts a window of `size` in the bottom-right corner
+/// of a work area, `margin` pixels in, without ever leaving the area.
+pub fn bottom_right(
+    area_pos: (i32, i32),
+    area_size: (u32, u32),
+    size: (u32, u32),
+    margin: i32,
+) -> (i32, i32) {
+    let right = area_pos.0 + area_size.0 as i32;
+    let bottom = area_pos.1 + area_size.1 as i32;
+    let x = (right - size.0 as i32 - margin).max(area_pos.0);
+    let y = (bottom - size.1 as i32 - margin).max(area_pos.1);
+    (x, y)
+}
+
+/// Puts the popup in the bottom-right corner of the screen's work area
+/// (the screen minus the taskbar or dock). Before the window is first shown
+/// some platforms report its outer size as 0x0, so the inner size plus room
+/// for a title bar is used until the real frame size is known.
 fn place_bottom_right(window: &WebviewWindow) {
-    let (Ok(Some(monitor)), Ok(size)) = (window.current_monitor(), window.outer_size()) else {
+    let monitor = window
+        .current_monitor()
+        .ok()
+        .flatten()
+        .or_else(|| window.primary_monitor().ok().flatten());
+    let Some(monitor) = monitor else {
         return;
     };
-    let area = monitor.work_area();
     let scale = monitor.scale_factor();
-    let margin = (24.0 * scale) as i32;
-    // Leave room for a title bar the window manager may add after sizing.
-    let decorations = (40.0 * scale) as i32;
-    let x = area.position.x + area.size.width as i32 - size.width as i32 - margin;
-    let y = area.position.y + area.size.height as i32 - size.height as i32 - margin - decorations;
-    let _ = window.set_position(PhysicalPosition::new(
-        x.max(area.position.x),
-        y.max(area.position.y),
-    ));
+    let size = match window.outer_size() {
+        Ok(s) if s.width > 0 && s.height > 0 => (s.width, s.height),
+        _ => match window.inner_size() {
+            Ok(s) => (s.width, s.height + (40.0 * scale) as u32),
+            Err(_) => return,
+        },
+    };
+    let area = monitor.work_area();
+    let (x, y) = bottom_right(
+        (area.position.x, area.position.y),
+        (area.size.width, area.size.height),
+        size,
+        (24.0 * scale) as i32,
+    );
+    let _ = window.set_position(PhysicalPosition::new(x, y));
 }
 
 #[tauri::command]
@@ -270,6 +300,33 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn popup_sits_inside_the_bottom_right_of_the_work_area() {
+        // 1440x900 screen, 420x600 window (560 content + title bar), 24px margin.
+        assert_eq!(
+            bottom_right((0, 0), (1440, 900), (420, 600), 24),
+            (996, 276)
+        );
+        // A Windows-style taskbar shrinks the work area: stay above it.
+        let (x, y) = bottom_right((0, 0), (1920, 1040), (420, 600), 24);
+        assert_eq!((x, y), (1476, 416));
+        assert!(y + 600 <= 1040);
+        // Second monitor to the right, at a non-zero origin.
+        assert_eq!(
+            bottom_right((1920, 0), (1280, 1024), (420, 600), 24),
+            (2756, 400)
+        );
+    }
+
+    #[test]
+    fn popup_never_leaves_a_small_work_area() {
+        assert_eq!(bottom_right((0, 0), (400, 500), (420, 600), 24), (0, 0));
+        assert_eq!(
+            bottom_right((100, 50), (300, 300), (420, 600), 24),
+            (100, 50)
+        );
+    }
 
     #[test]
     fn delivery_keys() {
