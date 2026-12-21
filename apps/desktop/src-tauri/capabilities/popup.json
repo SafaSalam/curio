@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "popup-window",
+  "description": "The lesson popup only renders state and sends actions to the main window. No database access.",
+  "windows": ["popup"],
+  "permissions": ["core:default", "core:window:allow-close", "core:window:allow-start-dragging", "opener:default"]
+}
