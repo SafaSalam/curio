@@ -5,7 +5,9 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "lint": "eslint src test",
     "typecheck": "tsc --noEmit",
@@ -16,7 +18,8 @@
     "@curio/content": "workspace:*",
     "@curio/scheduling": "workspace:*",
     "@curio/types": "workspace:*",
-    "@supabase/supabase-js": "^2.121.0"
+    "@supabase/supabase-js": "^2.121.0",
+    "@curio/utils": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",

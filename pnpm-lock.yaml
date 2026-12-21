@@ -63,6 +63,9 @@ importers:
       '@curio/types':
         specifier: workspace:*
         version: link:../types
+      '@curio/utils':
+        specifier: workspace:*
+        version: link:../utils
       '@supabase/supabase-js':
         specifier: ^2.121.0
         version: 2.121.0
