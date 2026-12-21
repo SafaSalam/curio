@@ -1,0 +1,29 @@
+{
+  "name": "@curio/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalog.json": "./generated/catalog.json"
+  },
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "build:catalog": "tsx scripts/build.ts",
+    "build:seed": "tsx scripts/build.ts --seed",
+    "lint": "eslint src scripts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@curio/design-tokens": "workspace:*",
+    "@curio/types": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.20.0",
+    "yaml": "^2.9.1"
+  }
+}
