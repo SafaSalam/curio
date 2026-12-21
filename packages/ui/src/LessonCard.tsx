@@ -1,3 +1,5 @@
+'use client';
+
 import type { ArticleSummary } from '@curio/types';
 import type { ReactNode } from 'react';
 import { CheckIcon, ClockIcon, MoonIcon, SunIcon } from './icons';

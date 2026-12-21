@@ -1,3 +1,5 @@
+'use client';
+
 import type { Constellation as Model, StarNode } from '@curio/content';
 import { CONSTELLATION_CANVAS } from '@curio/content';
 import { domainColors } from '@curio/design-tokens';

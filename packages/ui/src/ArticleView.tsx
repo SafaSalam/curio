@@ -1,3 +1,5 @@
+'use client';
+
 import type { Article } from '@curio/types';
 import { useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ArticleBody } from './ArticleBody';
