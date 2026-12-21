@@ -1,0 +1,115 @@
+/* Desktop app styles: shares tokens and components with the web app. */
+@import 'tailwindcss';
+@source '../../../packages/ui/src';
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/newsreader/wght-italic.css';
+@import '@fontsource-variable/inter';
+@import './tokens.generated.css';
+@import '@curio/ui/styles.css' layer(components);
+
+@theme {
+  --font-serif: 'Newsreader Variable', Georgia, serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-paper: var(--c-background);
+  --color-surface: var(--c-surface);
+  --color-ink: var(--c-text);
+  --color-muted: var(--c-text-muted);
+  --color-subtle: var(--c-text-subtle);
+  --color-rule: var(--c-rule);
+  --color-accent: var(--c-accent);
+}
+
+html {
+  background: var(--c-background);
+  color-scheme: light;
+}
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) {
+    color-scheme: dark;
+  }
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body > main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 4rem;
+}
+/* Full-bleed pages (the constellation) paint their own background to the footer. */
+body > main:has(> .full-bleed) {
+  padding-bottom: 0;
+}
+body > main > .full-bleed {
+  flex: 1 0 auto;
+}
+
+.app-nav a[aria-current='page'] {
+  color: var(--c-text);
+  border-bottom-color: var(--c-accent);
+}
+
+@layer components {
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.page-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(36px, 5vw, 52px);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+}
+.section-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.panel {
+  background: var(--c-surface);
+  border: 1px solid var(--c-rule);
+  border-radius: 8px;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--c-rule);
+}
+.settings-row:last-child {
+  border-bottom: 0;
+}
+.settings-row__label {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+}
+.settings-row__help {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--c-text-subtle);
+  margin-top: 2px;
+}
+}
+
+/* Desktop: the lesson popup fills its small window. */
+.popup-root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-surface);
+}

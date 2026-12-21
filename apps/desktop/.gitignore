@@ -1,0 +1,4 @@
+dist/
+src/tokens.generated.css
+src-tauri/target/
+src-tauri/gen/
