@@ -238,11 +238,22 @@
   flex: none;
 }
 .c-switch input {
+  /* A checkbox is a replaced element: size it explicitly so the whole track is clickable. */
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  appearance: none;
   opacity: 0;
   margin: 0;
   cursor: pointer;
+  z-index: 1;
+}
+.c-switch input:disabled {
+  cursor: not-allowed;
+}
+.c-switch input:disabled + span {
+  opacity: 0.5;
 }
 .c-switch span {
   position: absolute;
