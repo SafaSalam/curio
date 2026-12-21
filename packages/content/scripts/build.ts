@@ -7,7 +7,7 @@
  */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import type { Article, Topic, TopicRelation } from '@curio/types';
@@ -113,7 +113,7 @@ export function buildCatalog(): Catalog {
 
   for (const path of files) {
     const file = relative(root, path);
-    const slug = path.split('/').pop()!.replace(/\.md$/, '');
+    const slug = basename(path, '.md');
     try {
       if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))
         throw new ArticleFormatError(`${file}: file name must be a kebab-case slug`);
@@ -121,7 +121,7 @@ export function buildCatalog(): Catalog {
       slugs.add(slug);
       const { meta, body } = splitFrontmatter(readFileSync(path, 'utf8'), file);
       const fm = validateFrontmatter(meta, { file, domains, concepts });
-      const folder = path.split('/').slice(-2, -1)[0];
+      const folder = basename(dirname(path));
       if (folder !== fm.domain)
         throw new ArticleFormatError(
           `${file}: domain "${fm.domain}" does not match folder "${folder}"`,

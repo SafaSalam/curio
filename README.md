@@ -57,6 +57,17 @@ pnpm --filter @curio/desktop tauri dev
 pnpm --filter @curio/mobile start
 ```
 
+### Installing the desktop app on Windows
+
+The **Desktop installers** workflow builds `Curio_<version>_x64-setup.exe`. To get it, open the
+repository's **Actions** tab, choose **Desktop installers** → **Run workflow**, and download the
+`curio-windows-installer` artifact from the finished run. Pushing a `v*` tag attaches the installer
+to a GitHub release instead.
+
+The installer is not code-signed, so Windows SmartScreen shows "Windows protected your PC" the
+first time: choose **More info → Run anyway**. Windows 11 and up-to-date Windows 10 include WebView2, which
+Curio needs. If it is missing, the installer downloads it.
+
 The desktop front end can also be opened in a browser with `pnpm --filter @curio/desktop dev`
 (port 1420). There the tray, popup window and SQLite are replaced by in-browser fallbacks.
 
