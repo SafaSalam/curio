@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+**/generated/**
+content/articles/**
+supabase/seed/*.sql
+apps/desktop/src-tauri/target
+.next
+dist
