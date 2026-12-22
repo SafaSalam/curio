@@ -80,8 +80,11 @@ fn show_main(app: AppHandle, route: Option<String>) -> Result<(), String> {
 
 /// Opens the lesson popup, or reuses it if it is already open, so a second
 /// delivery (or a double trigger) never stacks windows.
+///
+/// Must stay `async`: a synchronous command runs on the main thread, and
+/// creating a webview window from there deadlocks on Windows (wry#583).
 #[tauri::command]
-fn open_popup(app: AppHandle, key: String) -> Result<bool, String> {
+async fn open_popup(app: AppHandle, key: String) -> Result<bool, String> {
     if !is_valid_delivery_key(&key) {
         return Err("invalid delivery key".into());
     }
