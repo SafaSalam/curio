@@ -36,6 +36,18 @@ function channels(overrides: Partial<DeliveryChannels> = {}) {
 }
 
 describe('desktop delivery', () => {
+  it('falls back to a notification when the popup never opens', async () => {
+    at('2026-03-10T09:00:10Z');
+    const { store } = await openStore();
+    const ch = channels({ openPopup: vi.fn(() => new Promise<boolean>(() => {})) });
+    expect(await deliverDue(store, ch, clock, 20)).toEqual({
+      key: '2026-03-10:morning',
+      via: 'notification',
+    });
+    expect(ch.notify).toHaveBeenCalledTimes(1);
+    expect(store.state.deliveries['2026-03-10:morning']?.outcome).toBe('failed');
+  });
+
   it('shows nothing before the delivery time', async () => {
     at('2026-03-10T08:00:00Z');
     const { store } = await openStore();
