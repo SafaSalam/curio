@@ -1,9 +1,21 @@
 # Curio
 
+[![CI](https://github.com/SafaSalam/curio/actions/workflows/ci.yml/badge.svg)](https://github.com/SafaSalam/curio/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tauri](https://img.shields.io/badge/Tauri-24C8DB?logo=tauri&logoColor=white)
+![Expo](https://img.shields.io/badge/Expo-000020?logo=expo&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
+
 Two short lessons a day — one in the morning, one in the evening — on a topic you didn't choose.
 Curio is a calm, editorial reading app for the web, desktop and phone. There is no feed to scroll and
 no streaks to protect. The topics don't narrow to your interests. Every lesson is 2–5 minutes long,
 cites its sources and ends with a question to think about.
+
+| Today's lessons | The constellation, before the first lesson |
+| --- | --- |
+| ![Today's lessons](docs/screenshots/today.jpg) | ![The constellation, before the first lesson](docs/screenshots/constellation.jpg) |
 
 | Web (Next.js)                                  | Desktop (Tauri)                            | Mobile (Expo)                          |
 | ---------------------------------------------- | ------------------------------------------ | -------------------------------------- |
