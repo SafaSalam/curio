@@ -13,6 +13,10 @@ Curio is a calm, editorial reading app for the web, desktop and phone. There is 
 no streaks to protect. The topics don't narrow to your interests. Every lesson is 2–5 minutes long,
 cites its sources and ends with a question to think about.
 
+| Today's lessons | The constellation, before the first lesson |
+| --- | --- |
+| ![Today's lessons](docs/screenshots/today.jpg) | ![The constellation, before the first lesson](docs/screenshots/constellation.jpg) |
+
 | Web (Next.js)                                  | Desktop (Tauri)                            | Mobile (Expo)                          |
 | ---------------------------------------------- | ------------------------------------------ | -------------------------------------- |
 | Home, reader, library, constellation, settings | Tray app with a popup when a lesson is due | Notifications, offline reader and sync |
